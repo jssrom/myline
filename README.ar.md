@@ -65,7 +65,7 @@ npm start
 
 ثم افتح `http://127.0.0.1:8080`. لا شيء تثبّته.
 
-الأمر `npm run build` يضع الموقع في `dist/`. في Cloudflare Pages: أمر البناء `npm run build`، والمجلد `dist`. ورقم الدعم يُكتب في [src/config.js](src/config.js).
+الأمر `npm run build` يضع الموقع في `dist/`. والموقع المنشور على GitHub Pages: محتوى `dist/` يوضع في فرع `gh-pages`، والرفع إلى `main` وحده لا يغيّره. ورقم الدعم يُكتب في [src/config.js](src/config.js).
 
 ## هل تقرأ الأردية أو الهندية أو البنغالية؟
 

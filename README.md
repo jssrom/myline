@@ -64,7 +64,7 @@ npm start
 
 Then open `http://127.0.0.1:8080`. There is nothing to install.
 
-`npm run build` puts the site that people open into `dist/`. On Cloudflare Pages: build command `npm run build`, output directory `dist`. The number for support goes into [src/config.js](src/config.js).
+`npm run build` puts the site that people open into `dist/`. The live site is on GitHub Pages: the contents of `dist/` go onto the `gh-pages` branch, and a push to `main` does not change it. The number for support goes into [src/config.js](src/config.js).
 
 ## Test it
 
