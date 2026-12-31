@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- Nothing can leave this page: connect-src 'none' makes the browser refuse every request a script could send.
+     Sending to everybody happens in post.html, a page of its own that opens only when somebody presses that button. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' blob:; media-src 'self' blob:; connect-src 'none'; frame-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Myline · سطري: لكل شخص ما يخصه</title>
+<meta name="description" content="ألصق جدولًا أو افتح ملف Excel، وخذ صورة لكل شخص فيها سطره وحده. بلا حساب، والجدول لا يغادر متصفحك.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band">
+<div class="top"><h1><img src="brand/logo-ar-on-dark.svg" alt="سطري Myline" width="161" height="44"></h1><button id="big" aria-label="خط أكبر" title="خط أكبر">أ<b>أ</b></button></div>
+<p id="hello-line">ماذا تريد أن ترسل؟</p>
+<div id="samples" role="group" aria-label="ماذا تريد أن ترسل؟"></div>
+<button id="examples" hidden>أمثلة أخرى</button>
+</header>
+
+<section class="band" id="sheet" aria-label="الجدول">
+<h2 class="step" data-n="1">ضع جدولك</h2>
+<div id="open"><textarea class="drop" id="paste" placeholder="ألصق جدولك هنا" aria-label="ألصق جدولك هنا، من Excel أو Google Sheets"></textarea><button id="get">ألصق</button><label>ملف<input type="file" id="file" accept=".xlsx,.xls,.ods,.csv,.tsv,.txt,.json"></label></div>
+<p class="small" id="private">جدولك لا يغادر جهازك. لا يخرج إلا ما ترسله أنت.</p>
+<div id="sheets" role="group" aria-label="أوراق الملف" hidden></div>
+<details id="sheetbox"><summary><span id="size"></span><b>عدّل</b></summary>
+<div class="grid" id="grid"></div>
+<p class="small" id="fake"></p>
+</details>
+<ul id="checks" aria-live="polite"></ul>
+<div id="roster" hidden></div>
+<div id="book" hidden></div>
+<details id="template"><summary>قوالب Excel جاهزة: عمارات، وموارد بشرية، ومدارس</summary><div id="kinds"></div></details>
+</section>
+
+<section class="band" aria-label="ماذا تريد؟">
+<h2 class="step" data-n="2">ماذا تصنع، ولمن؟</h2>
+<div id="tabs" role="group" aria-label="ماذا تريد أن تفعل؟"></div>
+<div id="ideas" role="group" aria-label="النوع"></div>
+<p id="about"></p>
+<div id="who" role="group" aria-label="لمن؟"><b>لمن؟</b><button id="everybody"></button><span id="group"></span><span id="which"></span></div>
+<div id="ask"></div>
+<details id="more"><summary>خيارات: اسم الجهة، والشعار، والشكل، والعنوان، والأعمدة</summary>
+<div id="opts">
+<label id="lStyle">الشكل<select id="style"><option value="calm">هادئ</option><option value="hand">مرسوم باليد</option><option value="board">سبورة</option><option value="news">جريدة</option></select></label>
+<label id="lName">عمود الاسم<select id="nameCol"></select></label>
+<label id="lLang">لغة البطاقة<select id="lang"><option value="">كما في الجدول</option><option value="col">لغة كل شخص (من عمود اللغة)</option><option value="en">English</option><option value="ur">اردو</option><option value="hi">हिन्दी</option><option value="bn">বাংলা</option></select></label>
+<label>العنوان<input type="text" id="title" autocomplete="off"></label>
+<label id="lOrg">اسم الجهة. يظهر على كل صورة ورسالة<input type="text" id="org" autocomplete="organization" maxlength="80"></label>
+<div class="logo"><label class="pick">أضف شعارك<input type="file" id="logo" accept="image/*"></label><button id="noLogo" hidden>احذف الشعار</button></div>
+<label class="ck" id="lQr"><input type="checkbox" id="qr">أضف رمزًا. من يصوّره ينسخ الجدول كله</label>
+<button id="forget" type="button">انسَ إعداداتي المحفوظة</button>
+<label class="ck" id="lMerge" hidden><input type="checkbox" id="merge">اجمع الاسم المكرر في صورة</label>
+</div>
+<fieldset><legend>الأعمدة التي تظهر في الصور</legend><div id="cols"></div></fieldset>
+</details>
+<div id="extra"></div>
+<div id="mine"></div>
+</section>
+
+<section class="band" id="out" aria-label="الصور">
+<h2 id="count" class="step" data-n="3" aria-live="polite">جارٍ التجهيز…</h2>
+<div id="msg" role="status"></div>
+<div id="list"></div>
+<div id="strip"></div>
+<p id="note" role="status"></p>
+<div id="after" role="status" hidden></div>
+</section>
+
+<section class="band" id="everyone" aria-label="الإرسال للجميع" hidden></section>
+<footer class="band">هذه نسخة تجريبية، فراجع الصور قبل أن ترسلها. <a id="contact" hidden>أبلغنا عن مشكلة</a></footer>
+
+<div id="bar"><button id="see">شاهد</button><a id="next" class="go" hidden></a><button id="all">نزّل الصور كلها</button><button id="undo" aria-label="تراجع" title="تراجع" hidden>↶</button></div>
+<dialog id="review" aria-label="مراجعة قبل الإرسال"></dialog>
+
+<script src="vendor/qrcode.js"></script>
+<script src="src/config.js"></script>
+<script src="src/table.js"></script>
+<script src="src/words.js"></script>
+<script src="src/excel.js"></script>
+<script src="src/draw.js"></script>
+<script src="src/lock.js"></script>
+<script src="src/calendar.js"></script>
+<script src="src/speech.js"></script>
+<script src="src/game.js"></script>
+<script src="src/pdf.js"></script>
+<script src="src/zip.js"></script>
+<script src="src/contact.js"></script>
+<script src="src/rules.js"></script>
+<script src="src/roster.js"></script>
+<script src="src/totals.js"></script>
+<script src="src/ledger.js"></script>
+<script src="src/team.js"></script>
+<script src="src/template.js"></script>
+<script src="src/postman.js"></script>
+<script src="src/setup.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

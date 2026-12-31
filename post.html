@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- The only page here that can send. It opens when somebody presses "send to everybody", and it can reach Google Apps Script and nothing else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Myline: الإرسال</title>
+</head>
+<body>
+<script src="src/postman.js"></script>
+<script src="post.js"></script>
+</body>
+</html>

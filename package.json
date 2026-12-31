@@ -1,0 +1,20 @@
+{
+  "name": "myline",
+  "version": "0.11.0",
+  "private": true,
+  "description": "Send each person only their own row: paste a table or open an Excel file, and get one picture per person. Arabic first, runs in the browser.",
+  "keywords": ["excel", "table-to-image", "arabic", "rtl", "teachers", "privacy", "mail-merge", "whatsapp"],
+  "license": "UNLICENSED",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "build": "node tools/build.js",
+    "test": "node --test tests/*.test.js",
+    "test:page": "node --test tests/page.test.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "playwright": "1.56.1",
+    "pngjs": "7.0.0"
+  }
+}
