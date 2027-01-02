@@ -10,5 +10,4 @@ It is provided "as is", without warranty of any kind. To the extent the law
 allows, the owner is not liable for any damage that comes from using it.
 
 Parts made by others keep their own licences, which this text does not change:
-fonts/ (SIL Open Font License 1.1, see fonts/licences), vendor/qrcode.js (MIT),
-and the recordings in sound/ (see sound/README.md).
+fonts/ (SIL Open Font License 1.1, see fonts/licences) and vendor/qrcode.js (MIT).

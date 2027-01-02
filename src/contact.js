@@ -43,7 +43,7 @@
   const HELLO = { ar: 'السلام عليكم', en: 'Hello', ur: 'السلام علیکم', hi: 'नमस्ते', bn: 'হ্যালো' };
   /** The text for one person. `pairs` are [heading, value]; `star` makes the title bold in WhatsApp. */
   function messageOf({ L, hello, title, name, pairs, end, star }) {
-    const first = hello === HELLO.ar ? HELLO[L] || hello : hello, bold = t => star && !/[*\n]/.test(t) ? `*${t}*` : t;
+    const first = hello === HELLO.ar || hello === HELLO.en ? HELLO[L] || hello : hello, bold = t => star && !/[*\n]/.test(t) ? `*${t}*` : t;
     return [first, [title && bold(title), name, ...pairs.map(([h, v]) => `${h}: ${v || '—'}`)].filter(Boolean).join('\n'), end].filter(t => t && t.trim()).join('\n\n');
   }
   const waLink = (n, text) => `https://wa.me/${n}?text=${encodeURIComponent(text)}`;

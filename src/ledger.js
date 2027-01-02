@@ -81,7 +81,7 @@
   function replies(L, name, to, owes) { if (!to) return ''; const w = REPLY[L] || REPLY.ar, link = t => `https://wa.me/${to}?text=${encodeURIComponent(`${t}: ${name}`)}`; return [`${w[0]}\n${link('وصلتني')}`, owes ? `${w[1]}\n${link('دفعت')}` : ''].filter(Boolean).join('\n\n'); }
 
   const AWAY = 'نفيدكم بغياب {الاسم} اليوم، {التاريخ}. نرجو إبلاغنا بالسبب.';
-  const awayText = (text, name, date) => text.replace(/\{\s*الاسم\s*\}/g, () => name).replace(/\{\s*التاريخ\s*\}/g, () => date);
+  const awayText = (text, name, date) => text.replace(/\{\s*(?:الاسم|name)\s*\}/gi, () => name).replace(/\{\s*(?:التاريخ|date)\s*\}/gi, () => date);
 
   const api = { BEFORE, FIELDS, monthOf, monthName, nextMonth, nextTitle, account, pay, standing, newMonth, handover, readHandover, joinMonths: join, replies, AWAY, awayText };
   Object.assign(root.TD = root.TD || {}, api);

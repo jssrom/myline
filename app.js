@@ -4,11 +4,12 @@
  */
 {
   'use strict';
-  const { parse, clean, names, groups, fileName, tsv, count, diff, dirOf, WORDS, isLangCol, langOf, translate, addWord, resetWords, card, table, stack, qrOf, THEMES, FONTS, ALPHABET, b64, un64, zip, readExcel, isArabic, dayOf, wordKey, weekStart, shifts, ics, TIMES, contactCols, contactHeads, groupCols, phoneOf, mailOf, messageOf, waLink, mailLink, HELLO, postmanCode, TEMPLATE, readLink, previous, holds, quick, OPS, ruleName, sameValue, datesOf, daysTo, END, roster, addExactly, showSum, moneyCols, spending, totals, template, nameCol, monthOf, monthName, nextMonth, nextTitle, account, pay, standing, newMonth, handover, readHandover, joinMonths, replies, AWAY, awayText, plusDays, CONTACT, VERSION, NAME: BRAND, FIELDS, SETUP, setupPicture, workbook, TEMPLATES, EMPTY_SHEET, SAMPLE_SHEET, mergeMonth, packMonth, unpackMonth, heroOf, packCard, unpackCard, readPhones, joinPhones, matchPhones, CREDIT } = TD;
+  const { parse, clean, names, groups, fileName, tsv, count, diff, dirOf, WORDS, isLangCol, langOf, translate, addWord, resetWords, card, table, stack, qrOf, THEMES, FONTS, ALPHABET, b64, un64, zip, readExcel, isArabic, dayOf, wordKey, weekStart, shifts, ics, TIMES, contactCols, contactHeads, groupCols, phoneOf, mailOf, messageOf, waLink, mailLink, HELLO, postmanCode, TEMPLATE, readLink, previous, holds, quick, OPS, ruleName, sameValue, datesOf, daysTo, END, roster, addExactly, showSum, moneyCols, spending, totals, template, nameCol, monthOf, monthName, nextMonth, nextTitle, account, pay, standing, newMonth, handover, readHandover, joinMonths, replies, AWAY, awayText, plusDays, CONTACT, VERSION, NAME: BRAND, FIELDS, SETUP, setupPicture, workbook, TEMPLATES, mergeMonth, packMonth, unpackMonth, heroOf, packCard, unpackCard, readPhones, joinPhones, matchPhones, CREDIT } = TD;
   const OFF = new Set(TD.OFF.filter(k => !(window.TDShow || []).includes(k)));   // built, tested, and not shown
   const $ = id => document.getElementById(id);
   const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
   const host = window.TDHost || {};   // the page can live inside another one that saves files in its own way
+  const UI = document.documentElement.lang === 'en' ? 'en' : 'ar';   // the language of the page, which is not the language of the table
   const top_ = new URL(document.documentElement.dataset.top || './', location.href), at_ = f => new URL(f, top_).href;   // the English page lies one folder down
   const site = !host.save && /^https?:$/.test(location.protocol) ? at_('open.html') : '';   // where links lead, once the page is on the internet
   const stored = { get(k) { try { return localStorage.getItem('myline-' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem('myline-' + k, v) : localStorage.removeItem('myline-' + k); } catch (e) { /* the browser keeps nothing: fine */ } } };
@@ -44,7 +45,7 @@
 
   const known = k => Object.values(TABS).some(t => t[1][k]);
 
-  let st = { org: stored.get('org'), sent: [], book: '', log: [], away: { date: '', who: [], text: AWAY }, told: [], sample: 'grades', rows: parse(SAMPLES.grades.text).rows, old: null, mode: 'each', style: 'calm', lang: '', col: 0, hide: [], title: SAMPLES.grades.title, qr: false, merge: false, cards: false, start: '', times: {}, alarm: 60, by: '', only: [], hello: HELLO.ar, end: '', when: null, was: true, notes: [], rest: 11, spent: '', sum: {}, heads: {} };
+  let st = { org: stored.get('org'), sent: [], book: '', log: [], away: { date: '', who: [], text: AWAY }, told: [], sample: 'grades', rows: parse(SAMPLES.grades.text).rows, old: null, mode: 'each', style: 'calm', lang: '', col: 0, hide: [], title: SAMPLES.grades.title, qr: false, merge: false, cards: false, start: '', times: {}, alarm: 60, by: '', only: [], hello: HELLO[UI], end: '', when: null, was: true, notes: [], rest: 11, spent: '', sum: {}, heads: {} };
   const lastIn = {};        // what was used last in each group
   let prev = null;          // the table that was here before this one
   let sheets = [];          // the sheets of the opened file
@@ -130,7 +131,7 @@
         let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch (e) { text = new TextDecoder(b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : 'windows-1256').decode(data); }
         if (/<table[\s>]/i.test(text)) found = await readExcel(data); else { const t = parse(text); found = t ? [{ name: '', table: t }] : []; }
       }
-      const blank = found.find(s => s.name === EMPTY_SHEET); if (blank && !(blank.table || clean(blank.rows))) return say(`ورقة «${EMPTY_SHEET}» فارغة. املأها أولًا، ثم افتح الملف من جديد.`); if (blank) found = found.filter(s => s.name !== SAMPLE_SHEET);
+      const blank = found.find(s => /^(جدولي|My table)$/.test(s.name)); if (blank && !(blank.table || clean(blank.rows))) return say(`ورقة «${blank.name}» فارغة. املأها أولًا، ثم افتح الملف من جديد.`); if (blank) found = found.filter(s => !/^(مثال|Example)$/.test(s.name));
       sheets = found.map(s => ({ name: s.name, table: s.table || clean(s.rows) })).filter(s => s.table);
       if (!sheets.length) return say('فتحتُ الملف، ولم أجد فيه جدولًا له عناوين.');
       useTable(sheets[0].table);
@@ -143,7 +144,7 @@
   /** Does this kind suit the table? What does not is one press away, not in the way. */
   function fits(k) {
     const H = st.rows[0], days = H.some(h => dayOf(h) >= 0);
-    return k === 'cal' ? days : k === 'heads' ? !!groupNow().g : k === 'sent' ? st.sent.length > 0 : k === 'pay' ? !!(money().due || money().paid || money().left) : k === 'away' ? contactCols(H).phone >= 0 && H.some(h => /طالب|تلميذ|طفل|صف|حضور|ولي|student|pupil|child|class|parent/i.test(h)) : k === 'sum' ? !!money().paid : true;
+    return k === 'cal' ? days : k === 'heads' ? !!groupNow().g : k === 'sent' ? st.sent.length > 0 : k === 'pay' ? !!(money().due || money().paid || money().left) : k === 'away' ? contactCols(H).phone >= 0 && H.some(h => /طالب|تلميذ|طفل|صف|حضور|ولي|student|pupil|child|class|parent|attendance/i.test(h)) : k === 'sum' ? !!money().paid : true;
   }
   const sheetClosed = () => { $('sheetbox').open = false; };
   /** Opens the table at the cell that needs a hand. */
@@ -481,7 +482,7 @@
   const session = { get() { try { return JSON.parse(sessionStorage.getItem('myline-send')); } catch (e) { return null; } }, set(v) { try { v ? sessionStorage.setItem('myline-send', JSON.stringify(v)) : sessionStorage.removeItem('myline-send'); } catch (e) { /* the browser keeps nothing: fine */ } } };
   const forget = () => session.set(null);
   // A phone may close this page while WhatsApp is open, so the table and the place in the list wait in this tab
-  const hold = () => session.set({ st, opened: [...opened], reviewed, began });
+  const hold = () => session.set({ st, opened: [...opened], reviewed, began, ui: UI });
   let began = 0;           // when the first chat of this round was opened
   const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => ALPHABET[b % 31]).join('');
   const letters = n => count(n, 'رسالة', 'رسالتين', 'رسائل', 'رسالة').replace(/ واحد$/, ' واحدة');
@@ -689,7 +690,7 @@
      everybody. Here: what this device last knew of them, what it asks, and what it does when somebody else was first. */
   const team_ = { me: null, asking: false, busy: false, note: '', people: null, link: '', sure: '' };
   const receiptMark = () => { const l = mySender(); return l ? l.key.slice(-2).toUpperCase().replace(/\W|_/g, 'X').replace(/\d/g, d => 'ABCDEFGHJK'[d]) : ''; };
-  const clock = () => new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' });
+  const clock = () => new Date().toLocaleTimeString(UI, { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' });
   const typing_ = () => { const e = document.activeElement; return !!e && (e.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/checkbox|file/.test(e.type) && !e.closest('#book')); };
   let wait_ = 0; const soon = (ms = 1500) => { clearTimeout(wait_); wait_ = setTimeout(sync, ms); };
   const editBook = (id, f) => { const all = months(), m = all.find(x => x.id === id); if (!m) return null; f(m); setMonths(all); return m; };
@@ -794,7 +795,7 @@
   /* ---------- who is away today ---------- */
 
   function renderAway(v) {
-    const C = contactCols(st.rows[0]), today = localDay(), day = `${new Intl.DateTimeFormat('ar', { weekday: 'long' }).format(new Date(today + 'T12:00'))} ${spelled(today)}`, G = groups(v.rows, v.col, false), bad = []; if (st.away.date !== today) st.away = { ...st.away, date: today, who: [] };
+    const C = contactCols(st.rows[0]), today = localDay(), day = `${new Intl.DateTimeFormat(UI, { weekday: 'long' }).format(new Date(today + 'T12:00'))} ${spelled(today)}`, G = groups(v.rows, v.col, false), bad = []; if (st.away.date !== today) st.away = { ...st.away, date: today, who: [] };
     const on = i => st.away.who.includes(i); $('list').replaceChildren(el('div', { className: 'who', id: 'absent', role: 'group', ariaLabel: 'من غاب اليوم؟' }, ...G.map(g => { const i = v.at[g.rows[0]]; return choice({ textContent: g.name, onclick: () => { st.away = { ...st.away, who: on(i) ? st.away.who.filter(x => x !== i) : [...st.away.who, i] }; render(); } }, on(i)); })));
     jobs = G.filter(g => on(v.at[g.rows[0]])).map(g => {
       const i = v.at[g.rows[0]], to = whereTo(st.rows[i + 1], C), text = awayText(st.away.text.trim() || AWAY, g.name, day).replace(/\s+/g, ' '), say_ = star => messageOf({ L: '', hello: st.hello, title: st.title, name: '', pairs: [], end: [text, st.end, st.org].filter(t => t.trim()).join('\n\n'), star }); for (const k of ['wa', 'mail']) if (to[k].why && !to[k === 'wa' ? 'mail' : 'wa'].n) bad.push([`${g.name}: ${to[k].why}`, i + 1, k === 'wa' ? C.phone : C.mail]);
@@ -930,17 +931,19 @@
   const kept = stored.get('logo'); if (kept) try { useLogo(new Blob([un64(kept)]), false).then(paint); } catch (e) { stored.set('logo', ''); }
 
   try { const p = JSON.parse(stored.get('prefs') || '{}'); for (const k of PREFS) if (k in p && typeof p[k] === typeof st[k]) st[k] = p[k]; if (!THEMES[st.style]) st.style = 'calm'; } catch (e) { /* as if they were never kept */ }
+  const greet = (s, ui) => { if ((ui || 'ar') !== UI && s.hello === HELLO[ui || 'ar']) s.hello = HELLO[UI]; };   // the greeting follows the language of the page, unless it is their own
+  greet(st, stored.get('ui')); stored.set('ui', UI);
   const start = d => {
     const q = new URLSearchParams(location.search), wish = q.get('try'), s = d && d.st || wish ? null : session.get();
-    if (s && s.st && s.st.rows) { if (s.st.sample && SAMPLES[s.st.sample] && s.moved) return useSample(s.st.sample); d = s; opened = new Set(s.opened); reviewed = s.reviewed || ''; began = s.began || 0; }
+    if (s && s.st && s.st.rows) { if (s.st.sample && SAMPLES[s.st.sample] && (s.ui || 'ar') !== UI) return useSample(s.st.sample); d = s; if ((s.ui || 'ar') !== UI) { greet(s.st, s.ui); if (s.st.away && !s.st.away.who.length) s.st.away.text = AWAY; } opened = new Set(s.opened); reviewed = s.reviewed || ''; began = s.began || 0; }
     if (d && d.st && d.st.rows) { st = { ...st, ...d.st }; blank = false; }
-    else if (SAMPLES[wish]) return useSample(wish);
+    else if (SAMPLES[wish]) { const to = q.get('do'); useSample(wish); if (to !== st.mode && known(to)) { st.mode = to; paint(); } return; }
     else { const m = months().find(m => m.id === stored.get('book')) || months().at(-1); if (m) return openBook(m.id); }
     if (!known(st.mode)) st.mode = 'each'; if (st.book && !months().some(m => m.id === st.book)) st.book = ''; paint();
   };
   if (host.start) host.start(start, () => ({ st })); else start();
   // The other language, with the table that is open now
-  $('other').onclick = () => { if (!blank) session.set({ st, opened: [...opened], reviewed, began, moved: true }); };
+  $('other').onclick = () => { if (!blank) session.set({ st, opened: [...opened], reviewed, began, ui: UI }); };
 
   /* An Excel file shared from WhatsApp: on Android, an installed page is in the list of "share". The file goes to sw.js,
      which leaves it in this browser and opens the page; nothing is sent anywhere. */
