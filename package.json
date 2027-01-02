@@ -1,6 +1,6 @@
 {
   "name": "myline",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "description": "Send each person only their own row: paste a table or open an Excel file, and get one picture per person. Arabic first, runs in the browser.",
   "keywords": ["excel", "table-to-image", "arabic", "rtl", "teachers", "privacy", "mail-merge", "whatsapp"],

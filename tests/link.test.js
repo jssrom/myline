@@ -1,0 +1,8 @@
+const test = require('node:test'), assert = require('node:assert/strict'), { packCard, unpackCard } = require('../src/link.js');
+const card = { L: '', style: 'calm', name: 'سالم', title: 'رسوم يناير', org: 'نادي «البحر»', pairs: [['المطلوب', '25'], ['المدفوع', '10'], ['المتبقي', '15']], note: ['طريقة الدفع: حوّل إلى 9000 0000'], hero: { i: 2, stamp: false, warm: true, max: 0 } };
+test('a card comes out of its link as it went in', () => {
+  for (const c of [card, { ...card, L: 'bn', name: 'Rahim', pairs: [['রবিবার', 'সকাল'], ['', '']], note: [], hero: null, style: 'board' }, { ...card, name: '🙂 نور', title: '', org: '', pairs: [['أ', '٣٤ ▲ كان 30']] , hero: { i: 0, stamp: true, warm: false, max: 100 } }]) assert.deepEqual(unpackCard(packCard(c)), { ...c, note: c.note });
+});
+test('an Arabic link stays short', () => { const t = packCard(card), json = Buffer.from(JSON.stringify(card)).toString('base64').length; assert.ok(t.length < 190 && t.length < json / 2, t.length + ' of ' + json); assert.match(t, /^[\w-]+$/); });
+test('a cut or changed link opens nothing', () => { const t = packCard(card); for (let i = 0; i < t.length - 1; i++) assert.equal(unpackCard(t.slice(0, i)), null); let same = 0; for (let i = 0; i < t.length; i++) { const u = t.slice(0, i) + (t[i] === 'A' ? 'B' : 'A') + t.slice(i + 1); if (unpackCard(u)) same++; } assert.ok(same <= 1, 'only the last unused bits may change: ' + same); });
+test('control letters in a cell cannot move a value to another heading', () => { const c = unpackCard(packCard({ ...card, pairs: [['أ\u001dب', '1\u001f2'], ['ج', '3']], hero: null })); assert.deepEqual(c.pairs, [['أ ب', '1 2'], ['ج', '3']]); });

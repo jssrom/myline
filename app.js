@@ -4,12 +4,14 @@
  */
 {
   'use strict';
-  const { parse, clean, names, groups, fileName, tsv, count, diff, dirOf, WORDS, isLangCol, langOf, translate, addWord, resetWords, card, table, stack, qrOf, THEMES, FONTS, lock, unlock, ALPHABET, b64, un64, zip, readExcel, isArabic, dayOf, wordKey, weekStart, shifts, ics, TIMES, loadSound, script, joinSound, playable, winner, gameCard, gamePages, pdf, contactCols, contactHeads, groupCols, phoneOf, mailOf, messageOf, waLink, mailLink, HELLO, postmanCode, TEMPLATE, readLink, previous, holds, quick, OPS, ruleName, sameValue, datesOf, daysTo, END, roster, addExactly, showSum, moneyCols, spending, totals, template, nameCol, monthOf, monthName, nextMonth, nextTitle, account, pay, standing, newMonth, handover, readHandover, joinMonths, replies, AWAY, awayText, plusDays, CONTACT, VERSION, NAME: BRAND, FIELDS, SETUP, setupPicture, workbook, TEMPLATES, EMPTY_SHEET, SAMPLE_SHEET, mergeMonth, packMonth, unpackMonth } = TD;
+  const { parse, clean, names, groups, fileName, tsv, count, diff, dirOf, WORDS, isLangCol, langOf, translate, addWord, resetWords, card, table, stack, qrOf, THEMES, FONTS, ALPHABET, b64, un64, zip, readExcel, isArabic, dayOf, wordKey, weekStart, shifts, ics, TIMES, contactCols, contactHeads, groupCols, phoneOf, mailOf, messageOf, waLink, mailLink, HELLO, postmanCode, TEMPLATE, readLink, previous, holds, quick, OPS, ruleName, sameValue, datesOf, daysTo, END, roster, addExactly, showSum, moneyCols, spending, totals, template, nameCol, monthOf, monthName, nextMonth, nextTitle, account, pay, standing, newMonth, handover, readHandover, joinMonths, replies, AWAY, awayText, plusDays, CONTACT, VERSION, NAME: BRAND, FIELDS, SETUP, setupPicture, workbook, TEMPLATES, mergeMonth, packMonth, unpackMonth, heroOf, packCard, unpackCard, readPhones, joinPhones, matchPhones, CREDIT } = TD;
   const OFF = new Set(TD.OFF.filter(k => !(window.TDShow || []).includes(k)));   // built, tested, and not shown
   const $ = id => document.getElementById(id);
   const el = (tag, set = {}, ...kids) => { const e = Object.assign(document.createElement(tag), set); e.append(...kids); return e; };
   const host = window.TDHost || {};   // the page can live inside another one that saves files in its own way
-  const site = !host.save && /^https?:$/.test(location.protocol) ? new URL('open.html', location.href).href : '';   // where links lead, once the page is on the internet
+  const UI = document.documentElement.lang === 'en' ? 'en' : 'ar';   // the language of the page, which is not the language of the table
+  const top_ = new URL(document.documentElement.dataset.top || './', location.href), at_ = f => new URL(f, top_).href;   // the English page lies one folder down
+  const site = !host.save && /^https?:$/.test(location.protocol) ? at_('open.html') : '';   // where links lead, once the page is on the internet
   const stored = { get(k) { try { return localStorage.getItem('myline-' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem('myline-' + k, v) : localStorage.removeItem('myline-' + k); } catch (e) { /* the browser keeps nothing: fine */ } } };
   const rowsWord = n => count(n, 'سطر', 'سطران', 'أسطر', 'سطرًا');
 
@@ -18,14 +20,9 @@
   const SAMPLES = {
     grades: { name: 'درجات صف', title: 'الصف السابع، الأسبوع 14', text: 'الاسم\tالحضور من 10\tالواجب من 20\tالمشاركة من 10\tالاختبار من 60\tالمجموع من 100\nسالم\t9\t17\t8\t51\t85\nمريم\t10\t19\t9\t55\t93\nخالد\t8\t14\t7\t44\t73\nنور\t10\t18\t10\t52\t90\nيوسف\t7\t15\t6\t39\t67\nليان\t9\t20\t9\t57\t95', past: 'الاسم\tالحضور من 10\tالواجب من 20\tالمشاركة من 10\tالاختبار من 60\tالمجموع من 100\nسالم\t8\t15\t8\t44\t75\nمريم\t10\t18\t9\t54\t91\nخالد\t9\t14\t7\t48\t78\nنور\t10\t18\t10\t52\t90\nيوسف\t6\t11\t5\t33\t55\nليان\t9\t19\t9\t56\t93' },
     shifts: { name: 'مناوبات', title: 'المناوبات هذا الأسبوع', lang: 'col', text: 'الاسم\tاللغة\tالمكان\tالأحد\tالاثنين\tالثلاثاء\tالأربعاء\tالخميس\tالساعات\nRahim\tبنغالي\tالمخزن\tصباح\tصباح\tمساء\tمساء\tراحة\t32\nSuresh\tهندي\tالمطبخ\tمساء\tمساء\tراحة\tصباح\tصباح\t32\nImran\tأردو\tالمحل\tصباح\tراحة\tصباح\tمساء\tمساء\t32\nهدى\tعربي\tالمحل\tراحة\tصباح\tصباح\tصباح\tمساء\t32\nJoseph\tإنجليزي\tالمطبخ\tمساء\tصباح\tمساء\tراحة\tصباح\t32', past: 'الاسم\tاللغة\tالمكان\tالأحد\tالاثنين\tالثلاثاء\tالأربعاء\tالخميس\tالساعات\nRahim\tبنغالي\tالمخزن\tصباح\tصباح\tصباح\tمساء\tراحة\t32\nSuresh\tهندي\tالمطبخ\tمساء\tمساء\tراحة\tصباح\tصباح\t32\nImran\tأردو\tالمحل\tصباح\tراحة\tصباح\tمساء\tمساء\t32\nهدى\tعربي\tالمحل\tراحة\tصباح\tصباح\tصباح\tصباح\t32\nJoseph\tإنجليزي\tالمطبخ\tمساء\tصباح\tمساء\tراحة\tصباح\t32' },
-    prices: { name: 'أسعار محل', title: 'أسعار هذا الأسبوع', mode: 'diff', text: 'الصنف\tالوحدة\tالسعر\nتمر خلاص\t1 كجم\t1.800\nقهوة\t500 جم\t3.500\nعسل سمر\t1 كجم\t12.000\nهيل\t100 جم\t2.900\nلبان\t250 جم\t1.500', old: 'الصنف\tالوحدة\tالسعر\nتمر خلاص\t1 كجم\t2.000\nقهوة\t500 جم\t3.200\nعسل سمر\t1 كجم\t12.000\nهيل\t100 جم\t2.500\nزعفران\t1 جم\t2.200' },
     fees: { name: 'رسوم واشتراكات', title: 'رسوم ديسمبر', mode: 'send', spent: 'تنظيف 30\nكهرباء 18\nصيانة 25', text: 'الاسم\tالهاتف\tالإيميل\tالمطلوب\tالمدفوع\tالمتبقي\nسالم\t+1 202 555 0101\tsalim@example.com\t25\t25\t0\nهدى\t+1 202 555 0102\thuda@example.com\t25\t10\t15\nخالد\t+1 202 555 0103\tkhalid@example.com\t25\t0\t25\nمريم\t+1 202 555 0104\tmaryam@example.com\t25\t25\t0\nيوسف\t+1 202 555 0105\tyousuf@example.com\t25\t20\t5' },
-    staff: { name: 'أقسام شركة', title: 'خطة الأسبوع', mode: 'send', text: 'الموظف\tالقسم\tالوظيفة\tالهاتف\tالإيميل\tالمهمة\tالتسليم\tالإجازات المتبقية\nسالم\tالمهندسون\tرئيس القسم\t+1 202 555 0111\tsalim@example.com\tفحص المضخات\tالثلاثاء\t12\nهدى\tالمهندسون\tمهندسة\t+1 202 555 0112\thuda@example.com\tرسم المخطط\tالأربعاء\t9\nخالد\tالمهندسون\tمهندس\t+1 202 555 0113\tkhalid@example.com\tزيارة الموقع\tالاثنين\t15\nمريم\tالمبيعات\tرئيسة القسم\t+1 202 555 0114\tmaryam@example.com\tعروض العملاء\tالخميس\t7\nيوسف\tالمبيعات\tمندوب\t+1 202 555 0115\tyousuf@example.com\tمتابعة الطلبات\tالأربعاء\t11\nليان\tالمحاسبة\tرئيسة القسم\t+1 202 555 0116\tlayan@example.com\tإقفال الشهر\tالخميس\t14\nنور\tالمحاسبة\tمحاسبة\t+1 202 555 0117\tnoor@example.com\tمراجعة الفواتير\tالثلاثاء\t10' },
-    club: { name: 'أعضاء نادٍ', title: 'نادي البحر', mode: 'send', text: 'العضو\tرقم العضوية\tالهاتف\tالإيميل\tالاشتراك\tالحضور من 12\tتاريخ الانتهاء\n' + [['سالم', 101, 'سنوي', 12, 3], ['هدى', 102, 'شهري', 9, 21], ['خالد', 103, 'سنوي', 5, 200], ['مريم', 104, 'سنوي', 11, 6], ['يوسف', 105, 'شهري', 7, -4], ['ليان', 106, 'سنوي', 10, 95]].map(([n, id, k, a, d]) => [n, id, `+1 202 555 0${id + 20}`, `member${id}@example.com`, k, a, localDay(d)].join('\t')).join('\n') },
-    away: { name: 'غياب اليوم', title: 'معهد النور', mode: 'away', text: 'الطالب\tالصف\tهاتف ولي الأمر\nسالم\tالأول\t+1 202 555 0131\nمريم\tالأول\t+1 202 555 0132\nخالد\tالأول\t+1 202 555 0133\nنور\tالثاني\t+1 202 555 0134\nيوسف\tالثاني\t+1 202 555 0135\nليان\tالثاني\t+1 202 555 0136' },
-    planets: { name: 'كواكب للعب', title: 'عائلة الشمس', mode: 'game', text: 'الكوكب\tالقطر (كم)\tالسنة (يوم)\tالجاذبية\tاليوم (ساعة)\nعطارد\t4,879\t88\t3.7\t4,223\nالزهرة\t12,104\t225\t8.9\t2,802\nالأرض\t12,756\t365\t9.8\t24\nالمريخ\t6,792\t687\t3.7\t24.7\nالمشتري\t142,984\t4,331\t23.1\t9.9\nزحل\t120,536\t10,747\t9.0\t10.7\nأورانوس\t51,118\t30,589\t8.7\t17.2\nنبتون\t49,528\t59,800\t11.0\t16.1' }
+    staff: { name: 'أقسام شركة', title: 'خطة الأسبوع', mode: 'send', text: 'الموظف\tالقسم\tالوظيفة\tالهاتف\tالإيميل\tالمهمة\tالتسليم\tالإجازات المتبقية\nسالم\tالمهندسون\tرئيس القسم\t+1 202 555 0111\tsalim@example.com\tفحص المضخات\tالثلاثاء\t12\nهدى\tالمهندسون\tمهندسة\t+1 202 555 0112\thuda@example.com\tرسم المخطط\tالأربعاء\t9\nخالد\tالمهندسون\tمهندس\t+1 202 555 0113\tkhalid@example.com\tزيارة الموقع\tالاثنين\t15\nمريم\tالمبيعات\tرئيسة القسم\t+1 202 555 0114\tmaryam@example.com\tعروض العملاء\tالخميس\t7\nيوسف\tالمبيعات\tمندوب\t+1 202 555 0115\tyousuf@example.com\tمتابعة الطلبات\tالأربعاء\t11\nليان\tالمحاسبة\tرئيسة القسم\t+1 202 555 0116\tlayan@example.com\tإقفال الشهر\tالخميس\t14\nنور\tالمحاسبة\tمحاسبة\t+1 202 555 0117\tnoor@example.com\tمراجعة الفواتير\tالثلاثاء\t10' }
   };
-  for (const [k, s] of Object.entries(SAMPLES)) if (OFF.has(s.mode)) delete SAMPLES[k];
   /* Everything the page can do, in four groups. A group opens on what was used in it last. */
   const TABS = {
     see: ['صور', {
@@ -37,12 +34,7 @@
       pay: ['من دفع؟', 'اضغط على من دفع، فيُحسب ما بقي عليه، ويخرج له إيصال.'],
       away: ['غياب اليوم', 'اضغط على الغائبين، فتصل رسالة إلى أهلهم وحدهم.'],
       heads: ['جدول لكل رئيس قسم', 'رئيس كل قسم يصله جدول قسمه وحده.'],
-      lock: ['رسالة واحدة للمجموعة', 'رسالة مقفلة ترسلها مرة واحدة، ويفتح كل شخص سطره برمزه.'],
-      cal: ['تقويم لكل شخص', 'مناوبات الأسبوع تدخل تقويم الهاتف، ومعها تنبيه قبل الدوام.'],
-      say: ['صوت لكل شخص', 'مقطع صوتي قصير بلغة كل شخص، لمن لا يقرأ جيدًا.']
-    }],
-    print: ['طباعة', {
-      game: ['لعبة بطاقات', 'كل سطر بطاقة، والرقم الأفضل يفوز. اطبعها أو العب هنا.']
+      cal: ['تقويم لكل شخص', 'مناوبات الأسبوع تدخل تقويم الهاتف، ومعها تنبيه قبل الدوام.']
     }],
     look: ['مراجعة', {
       sent: ['سجل الإرسال', 'إلى من أُرسل، وماذا، ومتى، ومن أرسله.'],
@@ -51,11 +43,9 @@
     }]
   };
 
-  for (const [, kinds] of Object.values(TABS)) for (const k of OFF) delete kinds[k];
-  for (const t in TABS) if (!Object.keys(TABS[t][1]).length) delete TABS[t];
   const known = k => Object.values(TABS).some(t => t[1][k]);
 
-  let st = { org: stored.get('org'), sent: [], book: '', log: [], away: { date: '', who: [], text: AWAY }, told: [], sample: 'grades', rows: parse(SAMPLES.grades.text).rows, old: null, mode: 'each', style: 'calm', lang: '', col: 0, hide: [], title: SAMPLES.grades.title, qr: false, merge: false, cards: false, start: '', times: {}, alarm: 60, low: [], by: '', only: [], hello: HELLO.ar, end: '', when: null, was: true, notes: [], rest: 11, spent: '', sum: {}, heads: {} };
+  let st = { org: stored.get('org'), sent: [], book: '', log: [], away: { date: '', who: [], text: AWAY }, told: [], sample: 'grades', rows: parse(SAMPLES.grades.text).rows, old: null, mode: 'each', style: 'calm', lang: '', col: 0, hide: [], title: SAMPLES.grades.title, qr: false, merge: false, cards: false, start: '', times: {}, alarm: 60, by: '', only: [], hello: HELLO[UI], end: '', when: null, was: true, notes: [], rest: 11, spent: '', sum: {}, heads: {} };
   const lastIn = {};        // what was used last in each group
   let prev = null;          // the table that was here before this one
   let sheets = [];          // the sheets of the opened file
@@ -64,38 +54,48 @@
   let missed = new Map();   // words that are not in the list, and the languages they are needed in
   let own = [];             // the person's own words: [word, language, text]
   let logo = null;
-  let secret = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => ALPHABET[b % 31]).join('');
 
   /* ---------- the table ---------- */
 
   const NAME = /^(ال)?(اسم|موظف|طالب|طفل|عامل|شقة|بيت|محل|مستأجر|ساكن|مالك|عميل|زبون|مشترك|متدرب|متطوع|معلم|مدرس|سائق|فني|مندوب|شخص|صنف|لاعب|كوكب|دولة|حيوان|عضو)|^رقم (ال)?(شقة|بيت|وحدة)|name|student|employee|worker/i;
   let picked = false;   // whether the kind was chosen by hand
+  let blank = true;     // nothing is on the page yet but the place to paste
+  const ownAddress = () => { if (/[?&](try|shared)\b/.test(location.search)) history.replaceState(null, '', location.pathname); };
+  /** The same table again, mended in Excel an hour after it was sent: what was sent stays known, so that a mend can go to its person alone. */
+  const again_ = t => !st.sample && st.sent.length && Date.now() - st.sent.at(-1).t < 432e5 && t.rows[0].join('\t') === st.rows[0].join('\t') && (!t.title || t.title === st.title);
   function useTable(t, from = '') {
-    prev = st.rows; opened = new Set(); sheetClosed();
-    const head = t.rows[0], found_ = head.findIndex(h => NAME.test(h)), col = found_ < 0 ? nameCol(t.rows) : found_, C = contactCols(head), reach = C.phone >= 0 || C.mail >= 0;
-    st = { ...st, book: '', log: [], sent: [], org: stored.get('org'), told: t.told || [], away: { ...st.away, who: [] }, sample: '', rows: t.rows, title: t.title || from, old: null, lang: head.some(isLangCol) ? 'col' : '', col, hide: contactHeads(head, col), cards: false, merge: false, start: '', low: [], by: '', only: [], when: null, spent: '', sum: {}, heads: {}, notes: st.notes.filter(n => head.includes(n.h)), mode: reach && !picked && !/^(send|pay|away|heads)$/.test(st.mode) ? 'send' : st.mode === 'diff' || !reach && /^(pay|away)$/.test(st.mode) ? 'each' : st.mode };
+    const again = !blank && again_(t); prev = blank ? null : st.rows; blank = false; ownAddress(); if (!again) opened = new Set(); sheetClosed(); if (again && !from) from = st.title;
+    const head = t.rows[0], found_ = head.findIndex(h => NAME.test(h)), col = found_ < 0 ? nameCol(t.rows) : found_, C = contactCols(head), reach = C.phone >= 0 || C.mail >= 0 || matchPhones(t.rows, col, phoneBook()).found.length > (t.rows.length - 1) / 2;
+    st = { ...st, book: '', log: [], sent: again ? st.sent : [], org: stored.get('org'), told: t.told || [], away: { ...st.away, who: [] }, sample: '', rows: t.rows, title: t.title || from, old: null, lang: head.some(isLangCol) ? 'col' : '', col, hide: contactHeads(head, col), cards: false, merge: false, start: '', by: '', only: [], when: null, spent: '', sum: {}, heads: {}, notes: st.notes.filter(n => head.includes(n.h)), mode: reach && !picked && !/^(send|pay|away|heads)$/.test(st.mode) ? 'send' : st.mode === 'diff' || !reach && /^(pay|away)$/.test(st.mode) ? 'each' : st.mode };
     paint();
   }
   function useSample(k) {
-    const s = SAMPLES[k]; prev = null; sheets = []; opened = new Set(); examples = false; stored.set('goal', k); sheetClosed();
-    picked = false; st = { ...st, book: '', log: [], sent: [], org: stored.get('org'), told: [], away: { ...st.away, who: [] }, sample: k, rows: parse(s.text).rows, old: s.old ? parse(s.old).rows : null, title: s.title, lang: s.lang || '', col: 0, hide: contactHeads(parse(s.text).rows[0], 0), mode: s.mode || (st.mode === 'diff' || st.sample && SAMPLES[st.sample].mode === st.mode ? 'each' : st.mode), cards: false, merge: false, start: '', low: [], by: '', only: [], when: null, spent: s.spent || '', sum: {}, heads: {}, notes: [] };
+    const s = SAMPLES[k]; prev = null; sheets = []; opened = new Set(); examples = blank = false; sheetClosed();
+    picked = false; st = { ...st, book: '', log: [], sent: [], org: stored.get('org'), told: [], away: { ...st.away, who: [] }, sample: k, rows: parse(s.text).rows, old: s.old ? parse(s.old).rows : null, title: s.title, lang: s.lang || '', col: 0, hide: contactHeads(parse(s.text).rows[0], 0), mode: s.mode || (st.mode === 'diff' || st.sample && SAMPLES[st.sample].mode === st.mode ? 'each' : st.mode), cards: false, merge: false, start: '', by: '', only: [], when: null, spent: s.spent || '', sum: {}, heads: {}, notes: [] }; if (!fits(st.mode)) st.mode = 'each';
     paint();
   }
   /* A department, a team, a branch: with one chosen, everything below is for its people only. */
   const noGroup = h => isLangCol(h) || dayOf(h) >= 0;
   function groupNow() { const all = groupCols(st.rows, st.col, noGroup); return { all, g: all.find(g => g.h === st.by) || all[0] }; }
-  const picking = () => st.mode !== 'game' && !(st.mode === 'diff' && st.old && groupNow().g && !st.old[0].includes(groupNow().g.h));
+  const picking = () => !(st.mode === 'diff' && st.old && groupNow().g && !st.old[0].includes(groupNow().g.h));
   /* The older table, when there is one. Hidden columns and contacts do not count as a change. */
   const pastOf = () => st.old && previous(st.rows, st.old, st.col), hidden = h => st.hide.includes(h) || isLangCol(h), rest = () => ({ today: localDay(), past: pastOf(), skip: hidden });
   /** The code that gives the table back is for a picture of the whole table: one that is printed, or put on a wall. */
   const codeFits = () => st.mode === 'one' ? !st.cards : st.mode === 'each' && !OFF.has('code');
-  const asking = () => /^(each|one|send|pay|heads|cal|say)$/.test(st.mode);
+  const asking = () => /^(each|one|send|pay|heads|cal)$/.test(st.mode);
   const byGroup = (rows, i) => { const g = st.only.length && picking() && groupNow().g, j = g ? rows[0].indexOf(g.h) : -1; return i.filter(k => j < 0 || st.only.includes(rows[k + 1][j])); };
   /** The numbers of the rows that everything below is about: the chosen group, and in it whoever the condition holds for. */
   function whoNow(rows = st.rows) {
     const i = byGroup(rows, rows.slice(1).map((_, k) => k)); if (rows !== st.rows || !st.when || !asking()) return i;
-    const { keep } = holds(rows, st.when, rest()); return i.filter(k => keep[k]);
+    const { keep } = ruleOf(st.when); return i.filter(k => keep[k]);
   }
+  /* What somebody was sent, and what their row says now. A payment that was written down here is not a mistake that was mended. */
+  const factsOf = i => st.rows[0].map((h, j) => j === st.col || hidden(h) ? null : [h, st.rows[i + 1][j]]).filter(Boolean);
+  function mended() {
+    const last_ = new Map(), out = new Set(); for (const p of st.sent) if (p.kind === 'send' && p.ok !== 'failed' && p.f) last_.set(p.to, p); if (!last_.size) return out; const m = money(), paidNow = new Set(st.log.map(p => p.i));
+    names(st.rows, st.col).forEach(({ name, i }) => { const p = last_.get(name); if (p && p.f.some(([h, v]) => { const j = st.rows[0].indexOf(h); return j >= 0 && !(paidNow.has(i) && (h === m.paid || h === m.left)) && !sameValue(st.rows[i + 1][j], v); })) out.add(i); }); return out;
+  }
+  const ruleOf = w => { if (w.op !== 'mended') return holds(st.rows, w, rest()); const s = mended(); return { keep: st.rows.slice(1).map((_, i) => s.has(i)), unsure: [] }; }, MENDED = { h: '', op: 'mended', v: '', name: 'تغيّر بعد الإرسال' };
   const chosen = (rows = st.rows) => [rows[0], ...whoNow(rows).map(k => rows[k + 1])];
   const whom = () => [...(picking() ? st.only : []), st.when && asking() ? ruleName(st.when) : ''].filter(Boolean).join('، ');
   const pick = (list, now, set, o = {}) => el('select', { onchange: e => set(e.target.value), ...o }, ...list.map(([v, t]) => el('option', { value: v, textContent: t, selected: v === now })));
@@ -103,7 +103,8 @@
   /** One question, "for whom?": everybody, a department, those who still owe, or a choice of your own. */
   function paintWho() {
     const { all, g } = groupNow(), box = $('who'), R = st.rows.slice(1), grouped = g && picking(); st.only = g ? st.only.filter(v => g.values.some(([w]) => w === v)) : []; box.hidden = !grouped && !asking(); if (box.hidden) return;
-    const again = () => { paintWho(); render(); }, Q = asking() ? quick(st.rows, st.col, st.old) : [], key = w => w && [w.h, w.op, w.v].join('|'), set = w => { st.when = key(w) === key(st.when) ? null : w; form = false; again(); }, mine = byGroup(st.rows, R.map((_, k) => k)), n = w => { const { keep } = holds(st.rows, w, rest()); return mine.filter(k => keep[k]).length; }, own_ = asking() && st.when && !Q.some(q => key(q) === key(st.when)), few = grouped ? g.values.filter(([w], i) => wide || i < 8 || st.only.includes(w)) : [];
+    if (st.when && st.when.op === 'mended' && !mended().size) st.when = null;
+    const again = () => { paintWho(); render(); }, Q = asking() ? [...quick(st.rows, st.col, st.old), ...(st.mode === 'send' && mended().size ? [MENDED] : [])] : [], key = w => w && [w.h, w.op, w.v].join('|'), set = w => { st.when = key(w) === key(st.when) ? null : w; form = false; again(); }, mine = byGroup(st.rows, R.map((_, k) => k)), n = w => { const { keep } = ruleOf(w); return mine.filter(k => keep[k]).length; }, own_ = asking() && st.when && !Q.some(q => key(q) === key(st.when)), few = grouped ? g.values.filter(([w], i) => wide || i < 8 || st.only.includes(w)) : [];
     $('everybody').textContent = `الكل (${R.length})`; $('everybody').setAttribute('aria-pressed', !(grouped && st.only.length) && !(asking() && st.when)); $('everybody').onclick = () => { st.only = []; st.when = null; form = false; again(); };
     $('group').hidden = !grouped; $('group').replaceChildren(...(grouped ? [...(all.length > 1 ? [el('select', { ariaLabel: 'قسّمهم حسب', onchange: e => { st.by = e.target.value; st.only = []; again(); } }, ...all.map(x => el('option', { value: x.h, textContent: x.h, selected: x === g })))] : []),
       ...few.map(([w, k]) => choice({ textContent: `${w} (${k})`, onclick: () => { st.only = st.only.includes(w) ? st.only.filter(x => x !== w) : [...st.only, w]; again(); } }, st.only.includes(w))), ...(few.length < g.values.length ? [el('button', { textContent: `${g.values.length - few.length} غيرها…`, onclick: () => { wide = true; paintWho(); } })] : [])] : []));
@@ -130,7 +131,7 @@
         let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(data); } catch (e) { text = new TextDecoder(b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : 'windows-1256').decode(data); }
         if (/<table[\s>]/i.test(text)) found = await readExcel(data); else { const t = parse(text); found = t ? [{ name: '', table: t }] : []; }
       }
-      const blank = found.find(s => s.name === EMPTY_SHEET); if (blank && !(blank.table || clean(blank.rows))) return say(`ورقة «${EMPTY_SHEET}» فارغة. املأها أولًا، ثم افتح الملف من جديد.`); if (blank) found = found.filter(s => s.name !== SAMPLE_SHEET);
+      const blank = found.find(s => /^(جدولي|My table)$/.test(s.name)); if (blank && !(blank.table || clean(blank.rows))) return say(`ورقة «${blank.name}» فارغة. املأها أولًا، ثم افتح الملف من جديد.`); if (blank) found = found.filter(s => !/^(مثال|Example)$/.test(s.name));
       sheets = found.map(s => ({ name: s.name, table: s.table || clean(s.rows) })).filter(s => s.table);
       if (!sheets.length) return say('فتحتُ الملف، ولم أجد فيه جدولًا له عناوين.');
       useTable(sheets[0].table);
@@ -143,7 +144,7 @@
   /** Does this kind suit the table? What does not is one press away, not in the way. */
   function fits(k) {
     const H = st.rows[0], days = H.some(h => dayOf(h) >= 0);
-    return k === 'cal' || k === 'say' ? days : k === 'heads' ? !!groupNow().g : k === 'sent' ? st.sent.length > 0 : k === 'pay' ? !!(money().due || money().paid || money().left) : k === 'away' ? contactCols(H).phone >= 0 && H.some(h => /طالب|تلميذ|طفل|صف|حضور|ولي|student|pupil|child|class|parent/i.test(h)) : k === 'sum' ? !!money().paid : k === 'game' ? st.rows.length > 4 && !days && playable(st.rows, st.col).length > 1 : true;
+    return k === 'cal' ? days : k === 'heads' ? !!groupNow().g : k === 'sent' ? st.sent.length > 0 : k === 'pay' ? !!(money().due || money().paid || money().left) : k === 'away' ? contactCols(H).phone >= 0 && H.some(h => /طالب|تلميذ|طفل|صف|حضور|ولي|student|pupil|child|class|parent|attendance/i.test(h)) : k === 'sum' ? !!money().paid : true;
   }
   const sheetClosed = () => { $('sheetbox').open = false; };
   /** Opens the table at the cell that needs a hand. */
@@ -155,8 +156,9 @@
   const fixes = (list, most = 5) => [...list.slice(0, most).flatMap(([t, i, j], k) => [k ? '، ' : '', fix(t, i, j)]), list.length > most ? `، و${list.length - most} غيرهم` : ''];
   function choice(set, on, ...kids) { const b = el('button', set, ...kids); b.setAttribute('aria-pressed', on); return b; }
   function paint() {
-    const mine_ = !st.sample; $('samples').hidden = mine_ && !examples; $('hello-line').hidden = mine_ && !examples; $('examples').hidden = !mine_ || examples; $('template').hidden = mine_;
-    $('samples').replaceChildren(...Object.entries(SAMPLES).map(([k, s]) => choice({ textContent: s.name, onclick: () => useSample(k) }, st.sample === k)));
+    const mine_ = !st.sample && !blank; document.body.classList.toggle('blank', blank); $('samples').hidden = mine_ && !examples; $('try-line').hidden = !blank; $('examples').hidden = !mine_ || examples; $('template').hidden = mine_;
+    $('samples').replaceChildren(...Object.entries(SAMPLES).map(([k, s]) => choice({ textContent: s.name, onclick: () => useSample(k) }, !blank && st.sample === k)));
+    if (blank) return paintBook();
     const now = Object.keys(TABS).find(t => TABS[t][1][st.mode]) || 'see', kinds = TABS[now][1], go = k => { st.mode = k; picked = true; more_ = false; paint(); }, fit = Object.keys(kinds).filter(k => k === st.mode || fits(k)), rest_ = Object.keys(kinds).length - fit.length; lastIn[now] = st.mode;
     $('tabs').replaceChildren(...Object.entries(TABS).map(([t, [name, k]]) => choice({ textContent: name, onclick: () => { if (t !== now) go(lastIn[t] && fits(lastIn[t]) ? lastIn[t] : Object.keys(k).find(fits) || Object.keys(k)[0]); } }, t === now)));
     $('ideas').replaceChildren(...Object.entries(kinds).filter(([k]) => more_ || fit.includes(k)).map(([k, m]) => choice({ textContent: m[0], onclick: () => go(k) }, st.mode === k)), ...(rest_ && !more_ ? [el('button', { id: 'others', textContent: 'أنواع أخرى…', title: 'لا تناسب هذا الجدول الآن', onclick: () => { more_ = true; paint(); } })] : []));
@@ -164,11 +166,11 @@
     $('sheets').hidden = sheets.length < 2;
     $('sheets').replaceChildren(...sheets.map(s => choice({ textContent: s.name, onclick: () => useTable(s.table) }, st.rows === s.table.rows)));
     grid();
-    $('fake').hidden = !st.sample; $('fake').textContent = st.sample === 'planets' ? 'أرقام الكواكب تقريبية، فراجعها قبل أن تطبعها. اضغط أي خلية لتغيّرها.' : /fees|staff|club|away/.test(st.sample) ? 'الأسماء والهواتف والإيميلات هنا مخترعة، ولا تصل إلى أحد. اكتب رقمك مكان أحدها لتجرّب.' : 'أسماء هذا المثال وأرقامه مخترعة. اضغط أي خلية لتغيّرها.';
+    $('fake').hidden = !st.sample; $('fake').textContent = /fees|staff/.test(st.sample) ? 'الأسماء والهواتف والإيميلات هنا مخترعة، ولا تصل إلى أحد. اكتب رقمك مكان أحدها لتجرّب.' : 'أسماء هذا المثال وأرقامه مخترعة. اضغط أي خلية لتغيّرها.';
     $('nameCol').replaceChildren(...st.rows[0].map((h, j) => el('option', { value: j, textContent: h, selected: j === st.col })));
     $('style').value = st.style; $('lang').value = st.lang; $('title').value = st.title; $('qr').checked = st.qr; $('merge').checked = st.merge;
     $('lang').querySelector('[value=col]').disabled = !st.rows[0].some(isLangCol);
-    $('lLang').hidden = !/each|cal|say|send/.test(st.mode); if (!/^(pay|away|sent)$/.test(st.mode)) $('list').replaceChildren(); $('lQr').hidden = !codeFits(); $('lStyle').hidden = st.mode === 'game'; $('noLogo').hidden = !logo; if (document.activeElement !== $('org')) $('org').value = st.org;
+    $('lLang').hidden = !/each|cal|send/.test(st.mode); if (!/^(pay|away|sent)$/.test(st.mode)) $('list').replaceChildren(); $('lQr').hidden = !codeFits(); $('noLogo').hidden = !logo; if (document.activeElement !== $('org')) $('org').value = st.org;
     $('cols').replaceChildren(...st.rows[0].map((h, j) => j === st.col ? '' : el('label', { className: 'ck' }, el('input', { type: 'checkbox', checked: !st.hide.includes(h), onchange: e => { st.hide = e.target.checked ? st.hide.filter(x => x !== h) : [...st.hide, h]; render(); } }), h)));
     paintWho(); extra(); render();
   }
@@ -199,20 +201,17 @@
     if (sending()) {
       const C = contactCols(st.rows[0]), maybe = C.phone < 0 ? phoneLike() : [], add = (h, t) => el('button', { textContent: t, onclick: () => { st.rows = st.rows.map((r, i) => [...r.slice(0, st.col + 1), i ? '' : h, ...r.slice(st.col + 1)]); st.sample = ''; st.hide = [...st.hide, h]; paint(); goCell(1, st.col + 1); } });
       if (st.mode === 'heads') x.append(headsForm()); else if (C.phone < 0 || C.mail < 0) (C.phone < 0 && C.mail < 0 ? x : later_).append(el('div', { className: 'who' }, ...maybe.map(j => el('button', { className: 'main', textContent: `«${st.rows[0][j]}» هو عمود الهاتف`, onclick: () => { const h = st.rows[0][j]; st.rows = st.rows.map((r, i) => i ? r : r.map((x, k) => k === j ? 'الهاتف' : x)); st.hide = [...st.hide.filter(x => x !== h), 'الهاتف']; st.sample = ''; paint(); } })), C.phone < 0 ? add('الهاتف', 'أضف عمود الهاتف') : '', C.mail < 0 ? add('الإيميل', 'أضف عمود الإيميل') : ''));
+      if (st.mode !== 'heads') { const [on, more] = phonesForm(); x.append(...on); later_.append(more); if (C.phone < 0) x.append(more); }
       const owing = !!(money().due || money().left), keep_ = (k, set = {}) => ({ id: k, autocomplete: 'off', value: stored.get(k), oninput: e => { stored.set(k, e.target.value.trim()); later(render); }, ...set });
       if (st.mode === 'away') x.append(el('label', { className: 'fld wide' }, 'نص الرسالة. يُكتب الاسم والتاريخ وحدهما', el('textarea', { id: 'away-text', rows: 3, value: st.away.text, oninput: e => { st.away = { ...st.away, text: e.target.value }; later(render); } })));
       x.append(section('words', st.mode === 'send' ? `التحية${owing ? '، وطريقة الدفع' : ''}، وزر الرد` : 'التحية، وكلام للجميع', el('div', { className: 'set' }, st.mode === 'send' && owing ? el('label', {}, 'طريقة الدفع. تصل إلى من بقي عليه مبلغ', el('input', keep_('payway', { placeholder: 'مثل: حوّل إلى 9000 0000 باسم سالم' }))) : '', st.mode === 'send' ? el('label', {}, 'رقمك على واتساب. فيه يصلك «وصلتني» و«دفعت»', el('input', keep_('mine', { dir: 'ltr', inputMode: 'tel' }))) : '', el('label', {}, 'تبدأ كل رسالة بـ', el('input', { id: 'hello', value: st.hello, autocomplete: 'off', oninput: e => { st.hello = e.target.value; later(render); } })),
         el('label', {}, 'كلام تضيفه لهم كلهم (اختياري)', el('input', { id: 'end', value: st.end, autocomplete: 'off', placeholder: 'مثل: الاجتماع غدًا الساعة 9', oninput: e => { st.end = e.target.value; later(render); } })),
+        st.mode === 'send' && site ? el('label', { className: 'ck' }, el('input', { type: 'checkbox', id: 'with-link', checked: !stored.get('nolink'), onchange: e => { stored.set('nolink', e.target.checked ? '' : '1'); render(); } }), 'ضع في الرسالة رابطًا يفتح بطاقة الشخص. من يُعاد إليه الرابط يراها') : '',
         el('label', {}, 'رمز الدولة للأرقام القصيرة', el('input', { id: 'country', inputMode: 'numeric', dir: 'ltr', value: country(), oninput: e => { const v = e.target.value.replace(/\D/g, ''); if (v) { stored.set('country', v === '968' ? '' : v); later(render); } } }))), later_));
     }
     if (/^(send|heads|pay)$/.test(st.mode)) x.append(remindForm());
     if (st.mode === 'sum') x.append(sumForm());
     if (/^(each|send)$/.test(st.mode)) x.append(notesForm(), pastForm());
-    if (st.mode === 'lock') x.append(
-      el('p', { className: 'warn', textContent: 'تجربة لم يراجعها خبير أمان. لا تضع فيها درجات أو رواتب حقيقية.' }),
-      el('label', { className: 'fld' }, 'كلمتك السرية. احفظها، فمنها تأتي الرموز نفسها كل أسبوع', el('input', { id: 'secret', autocomplete: 'off', dir: 'ltr', value: secret, oninput: e => { secret = e.target.value.trim(); later(render); } })),
-      el('div', { id: 'send' }),
-      el('label', { className: 'fld' }, 'جرّب: اكتب رمز أحدهم', el('input', { id: 'mycode', autocomplete: 'off', dir: 'ltr', oninput: () => later(tryCode) })), el('div', { id: 'opened' }));
     if (st.mode === 'cal') {
       const head = st.rows[0], first = head.find(h => dayOf(h) >= 0), used = [...new Set(st.rows.slice(1).flatMap(r => r.map((c, j) => dayOf(head[j]) >= 0 ? wordKey(c) : '')))].filter(k => TIMES[k]); if (!st.start) st.start = weekStart(head);
       const name = { morning: 'الصباح', evening: 'المساء', night: 'الليل' }, time = (k, i) => el('input', { type: 'time', value: (st.times[k] || TIMES[k])[i], ariaLabel: `${i ? 'نهاية' : 'بداية'} ${name[k]}`, onchange: e => { const t = [...(st.times[k] || TIMES[k])]; t[i] = e.target.value || t[i]; st.times = { ...st.times, [k]: t }; render(); } });
@@ -220,10 +219,31 @@
         ...used.map(k => el('div', { className: 'pair' }, name[k], el('span', {}, time(k, 0), ' إلى ', time(k, 1)))),
         el('label', {}, 'التنبيه قبل الدوام', el('select', { id: 'alarm', onchange: e => { st.alarm = +e.target.value; render(); } }, ...[[30, 'نصف ساعة'], [60, 'ساعة'], [120, 'ساعتان'], [720, '12 ساعة'], [0, 'بلا تنبيه']].map(([v, t]) => el('option', { value: v, textContent: t, selected: v === st.alarm }))))));
     }
-    if (st.mode === 'game') {
-      const P = playable(st.rows, st.col).filter(p => !st.hide.includes(p.h)); if (!P.length) return;
-      x.append(el('div', { className: 'who' }, ...P.map(p => choice({ textContent: p.h + (st.low.includes(p.h) ? ': الأصغر يفوز' : ': الأكبر يفوز'), onclick: () => { st.low = st.low.includes(p.h) ? st.low.filter(h => h !== p.h) : [...st.low, p.h]; paint(); } }, st.low.includes(p.h)))), el('button', { id: 'play', className: 'main', textContent: 'العب هنا', onclick: play }), el('div', { id: 'table' }));
+  }
+
+  /* ---------- the numbers of the people you write to, kept once ---------- */
+
+  const phoneBook = () => { try { const a = JSON.parse(stored.get('phones') || '[]'); return Array.isArray(a) ? a.filter(p => p && ['name', 'phone', 'mail'].every(k => typeof p[k] === 'string')) : []; } catch (e) { return []; } };
+  const setPhones = a => stored.set('phones', a.length ? JSON.stringify(a) : '');
+  let phoneNote = '';
+  /** Writes numbers into the empty cells only. A number that is already in the table is never changed. */
+  function fillPhones(pairs) {
+    for (const [k, h] of [['mail', 'الإيميل'], ['phone', 'الهاتف']]) {
+      if (!pairs.some(([, p]) => p[k])) continue; let j = contactCols(st.rows[0])[k]; if (j < 0) { j = st.col + 1; st.rows = st.rows.map((r, i) => [...r.slice(0, j), i ? '' : h, ...r.slice(j)]); st.hide = [...st.hide, h]; }
+      st.rows = st.rows.map(r => r.slice()); for (const [i, p] of pairs) if (!st.rows[i + 1][j]) st.rows[i + 1][j] = p[k];
     }
+    st.sample = ''; paint();
+  }
+  /** Gives [what goes on top, the small section]. */
+  function phonesForm() {
+    const list = phoneBook(), C = contactCols(st.rows[0]), m = matchPhones(st.rows, st.col, list), need = i => C.phone < 0 || !st.rows[i + 1][C.phone], found = m.found.filter(([i, p]) => p.phone && need(i)), ask = m.ask.filter(([i]) => need(i)), who = i => st.rows[i + 1][st.col] || 'سطر ' + (i + 1), some = a => a.slice(0, 4).map(who).join('، ') + (a.length > 4 ? '…' : '');
+    const none = m.none.filter(need), same = m.same.filter(need), on = [], box = el('textarea', { id: 'phones-in', className: 'drop', placeholder: 'ألصق هنا: اسم ورقم في كل سطر' }), mine_ = C.phone < 0 ? [] : st.rows.slice(1).filter(r => r[st.col] && phoneOf(r[C.phone], country()).n).map(r => ({ name: r[st.col], phone: r[C.phone], mail: C.mail < 0 ? '' : r[C.mail] }));
+    if (found.length) on.push(el('div', { className: 'who' }, el('button', { id: 'fill-phones', className: 'main', textContent: `املأ الأرقام من دليلك: وجدت ${found.length} من ${st.rows.length - 1}`, onclick: () => { phoneNote = ''; fillPhones(found); } })));
+    for (const [i, all] of ask.slice(0, 20)) on.push(el('label', { className: 'ask which' }, el('span', { textContent: `في دليلك أكثر من «${who(i)}». أي رقم؟` }), pick([['', 'اختر'], ...all.map((p, k) => [String(k), p.phone || p.mail])], '', x => { if (x) fillPhones([[i, all[+x]]]); })));
+    if (list.length && (none.length || same.length) && (found.length || C.phone < 0)) on.push(el('p', { className: 'small' }, none.length ? `ليسوا في دليلك: ${some(none)}. ` : '', same.length ? `اسم مكرر في الجدول، فاكتب رقمه بنفسك: ${some(same)}.` : ''));
+    const add = more => { const was = list.length, now = joinPhones(list, more, country()); setPhones(now); phoneNote = `في دليلك الآن ${count(now.length, 'اسم', 'اسمان', 'أسماء', 'اسمًا')}، والجديد ${now.length - was}.`; OPEN.phones = true; paint(); };
+    return [on, section('phones', list.length ? `دليل الأرقام (${list.length})` : 'دليل الأرقام: ألصقه مرة، فتعمل الكشوف التي بلا هواتف', el('p', { className: 'small', textContent: phoneNote || 'يبقى في هذا المتصفح وحده. الاسم الذي له رقمان نسألك عنه، ولا نخمّنه.' }), box,
+      el('div', { className: 'who' }, el('button', { id: 'phones-add', textContent: 'أضفهم إلى الدليل', onclick: () => { const r = readPhones(box.value, country()); if (!r.list.length) { phoneNote = 'لم أجد اسمًا معه رقم كامل.'; OPEN.phones = true; return paint(); } add(r.list); if (r.bad.length) { phoneNote += ` لم أفهم: ${r.bad.slice(0, 3).join('، ')}${r.bad.length > 3 ? '…' : ''}.`; paint(); } } }), !st.sample && mine_.length ? el('button', { id: 'phones-keep', textContent: `احفظ أرقام هذا الجدول (${mine_.length})`, onclick: () => add(mine_) }) : '', list.length ? el('button', { id: 'phones-drop', textContent: 'امسح الدليل', onclick: e => { if (e.target.dataset.sure) { setPhones([]); phoneNote = 'مُسح الدليل.'; paint(); } else { e.target.dataset.sure = '1'; e.target.textContent = 'اضغط مرة أخرى لتمسحه'; } } }) : ''))];
   }
 
   const OPEN = {};   // which of the small sections are open
@@ -296,20 +316,29 @@
   const payLine = (v, g) => way_ && g.rows.some(i => owes(v.at[i])) ? [`طريقة الدفع: ${way_}`] : [];
   const readNotes = () => { M = /^(send|pay|sum)$/.test(st.mode) ? money() : {}; way_ = st.mode === 'send' ? stored.get('payway').replace(/\s+/g, ' ') : ''; ruled = /^(each|send)$/.test(st.mode) ? st.notes.filter(n => n.text.trim() && (n.v.trim() || /^(empty|past)$/.test(n.op))).map(n => ({ text: n.text.trim().replace(/\s+/g, ' '), ...holds(st.rows, n, rest()) })) : []; };
   /** One person's card. The text that was drawn is compared with the row, so a wrong picture stops everything. */
-  function cardOf(v, g, more = {}) {
+  function pieceOf(v, g, more = {}) {
     const head = v.rows[0], mine = g.rows.map(i => v.rows[i + 1]), L = langFor(g, v), tell = teller(L);
     const cols = head.map((_, j) => j).filter(j => j !== v.col && !(isLangCol(head[j]) && st.lang));
     const blocks = mine.map(r => cols.map(j => { const own_ = more.cell && more.cell(j, r, tell, L); return own_ || [tell(head[j]), tell(r[j]), head[j]]; }));
-    const c = card({ name: g.name, title: more.title || tell(st.title), L, style: st.style, blocks, logo, org: st.org, qr: !more.noQr && st.qr && codeFits() && tsv([head, ...mine]), note: more.note });
+    return { name: g.name, title: [more.before, tell(st.title)].filter(Boolean).join('، '), L, style: st.style, blocks, org: st.org, qr: !more.noQr && st.qr && codeFits() && tsv([head, ...mine]), note: more.note, hero: more.flat ? false : undefined };
+  }
+  const creditOf = L => CREDIT && !logo ? L && L !== 'ar' || !L && !isArabic(st.rows.flat().join('')) ? 'Sent with Myline' : 'أُرسلت بسطري' : '';
+  function cardOf(v, g, more) {
+    const p = pieceOf(v, g, more), { blocks } = p, c = card({ ...p, logo, credit: creditOf(p.L) });
     const plain = a => a.join('\u0001').replace(/ /g, '');
-    if (plain([g.name, ...blocks.flat().map(b => b[1] || '—'), ...(more.note || [])]) !== plain(c.log)) throw Error('صورة لا تطابق سطرها: ' + g.name);
+    if (plain([g.name, ...blocks.flat().map(b => b[1] || '—'), ...(p.note || [])]) !== plain(c.log)) throw Error('صورة لا تطابق سطرها: ' + g.name);
     return c.cv;
   }
+  /** The same card as a link. What comes out of it is compared with what went in, and a link too long for a chat is left out. */
+  function linkOf(p) {
+    if (!site || stored.get('nolink') || p.blocks.length !== 1) return ''; const pairs = p.blocks[0].map(b => [b[0], b[1]]), c = { L: p.L, style: p.style, name: p.name, title: p.title, org: p.org, pairs, note: p.note || [], hero: p.hero === undefined ? heroOf(p.blocks[0]) : p.hero }, t = packCard(c), back = unpackCard(t);
+    if (!back || back.name !== p.name || JSON.stringify([back.pairs, back.note]) !== JSON.stringify([pairs, c.note])) return ''; return t.length > 1400 ? '' : `${site}#k.${t}`;
+  }
+  const YOURS = { en: 'Your card:', ur: 'آپ کا کارڈ:', hi: 'आपका कार्ड:', bn: 'আপনার কার্ড:' }, withLink = (text, link, L) => link ? `${text}\n\n${YOURS[L] || (isArabic(text) ? 'بطاقتك:' : YOURS.en)}\n${link}` : text;
   async function fonts() {
     const text = (tsv(st.rows) + st.title + (st.old ? tsv(st.old) : '') + 'صوّر الرمز بهاتف آخر لتنسخ هذه الأرقام الجدول كله كان جديد خرج من القائمة▲▼←0123456789—التاريخ أين ذهبت الرسوم؟ جُمع صُرف' + st.notes.map(n => n.text).join('')).slice(0, 9000);
     const list = [[THEMES[st.style].f, text], [THEMES.calm.f, text]];
-    if (/each|cal|say|send/.test(st.mode) && st.lang) for (const L of ['ur', 'hi', 'bn']) list.push([FONTS[L], Object.values(WORDS).map(w => w[L] || '').join('')]);
-    if (st.mode === 'game') list.push([THEMES.hand.f, text + '★؟لعبة البطاقات الأكبر الأصغر يفوز']);
+    if (/each|cal|send/.test(st.mode) && st.lang) for (const L of ['ur', 'hi', 'bn']) list.push([FONTS[L], Object.values(WORDS).map(w => w[L] || '').join('')]);
     await Promise.race([Promise.all(list.flatMap(([f, t]) => [400, 700].map(w => document.fonts.load(`${w} 40px ${f}`, t).catch(() => 0)))), new Promise(r => setTimeout(r, 5000))]);
   }
   const readable = 13;
@@ -323,10 +352,9 @@
 
   const sending = () => /^(send|heads|away)$/.test(st.mode);
   async function render() {
-    const me = ++run, strip = $('strip'); clearTimeout(timer); remember(); check(); $('msg').replaceChildren(); $('note').textContent = ''; missed = new Map(); jobs = []; $('strip').hidden = false; $('next').hidden = true; $('after').hidden = true; $('everyone').hidden = !sending();
+    const me = ++run, strip = $('strip'); clearTimeout(timer); remember(); check(); $('msg').replaceChildren(); $('trust').textContent = ''; $('note').textContent = ''; missed = new Map(); jobs = []; $('strip').hidden = false; $('next').hidden = true; $('after').hidden = true; $('everyone').hidden = !sending();
     await fonts(); if (me !== run) return;
     try {
-      if (st.mode === 'lock') return await renderLock(me);
       const v = shownPart(); let head = ''; readNotes();
       if (!sending() && st.mode !== 'pay') forget();
       if (v.rows.length < 2) throw Error('لا أحد ينطبق عليه هذا الاختيار الآن.');
@@ -338,15 +366,13 @@
       else if (st.mode === 'heads') head = renderHeads(v);
       else if (st.mode === 'sum') head = renderSum(v);
       else if (st.mode === 'cal') head = renderCalendar(v);
-      else if (st.mode === 'say') { head = await renderSpeech(v, me); if (me !== run) return; }
-      else if (st.mode === 'game') head = renderGame(v);
       else if (st.mode === 'each') {
         const G = groups(v.rows, v.col, st.merge); jobs = G.map(g => ({ name: g.name, make: () => cardOf(v, g, { cell: wasCell(v, g), note: notesOf(v, g).map(teller(langFor(g, v))) }) }));
-        G.forEach((g, i) => { if (i < 400) jobs[i].make(); });   // كل الصور تُفحص قبل أن تظهر أولاها
+        proof();
         head = `${rowsWord(v.rows.length - 1)} في الجدول، و${count(G.length, 'صورة', 'صورتان', 'صور', 'صورة').replace(' واحد', ' واحدة')} ${G.length === 2 ? 'جاهزتان' : 'جاهزة'}`;
         if (st.qr && codeFits() && G.some(g => !qrOf(tsv([v.rows[0], ...g.rows.map(i => v.rows[i + 1])])))) $('msg').append('بعض الأسطر أكبر من أن يحملها الرمز، فصورها بلا رمز. ');
       } else if (st.mode === 'one' && st.cards) {
-        jobs = paged(stack(groups(v.rows, v.col, false).map(g => cardOf(v, g)))); head = 'الجدول على شكل بطاقات';
+        jobs = paged(stack(groups(v.rows, v.col, false).map(g => cardOf(v, g, { flat: true })))); head = 'الجدول على شكل بطاقات';
       } else {
         let d = null;
         if (st.mode === 'diff') {
@@ -362,16 +388,21 @@
         }
         if (r.qrBig) $('msg').append(' الجدول أكبر من أن يحمله الرمز.');
       }
-      strip.className = { one: 'one', diff: 'one', heads: 'one', sum: 'one', game: 'deck' }[st.mode] || ''; show(me); strip.scrollLeft = 0;
-      $('count').textContent = head; $('all').hidden = jobs.length < 2 || /^(send|away)$/.test(st.mode); $('strip').hidden = !jobs.length; $('all').textContent = { pay: `نزّل الإيصالات كلها (${jobs.length})`, game: 'نزّل ملف الطباعة (PDF)', cal: `نزّل كل المواعيد (${jobs.length})`, say: `نزّل كل المقاطع (${jobs.length})` }[st.mode] || `نزّل الصور كلها (${jobs.length})`;
+      strip.className = { one: 'one', diff: 'one', heads: 'one', sum: 'one' }[st.mode] || ''; show(me); strip.scrollLeft = 0;
+      $('count').textContent = head; $('all').hidden = jobs.length < 2 || /^(send|away)$/.test(st.mode); $('strip').hidden = !jobs.length; $('all').textContent = { pay: `نزّل الإيصالات كلها (${jobs.length})`, cal: `نزّل كل المواعيد (${jobs.length})` }[st.mode] || `نزّل الصور كلها (${jobs.length})`;
       if (missed.size) $('msg').append(`كلمات بقيت كما هي، لأنها ليست في القاموس: ${[...missed.keys()].slice(0, 6).join('، ')}. أضف ترجمتها تحت «كلماتك».`);
       mine();
     } catch (e) { if (me !== run) return; $('count').textContent = 'توقفت، فلم أصنع الصور'; $('msg').textContent = e.message; strip.replaceChildren(); $('all').hidden = true; $('next').hidden = true; $('everyone').hidden = true; $('list').replaceChildren(); jobs = []; }
   }
 
+  /** Every card is drawn and compared with its row before the first is shown, and the page says so. One that differs stops everything. */
+  function proof() {
+    const n = Math.min(jobs.length, 400); for (let i = 0; i < n; i++) jobs[i].make();
+    $('trust').textContent = n < jobs.length ? `طابقنا أول ${n} بطاقة مع أسطرها ✓، والباقي يُفحص عند إرساله` : n === 1 ? 'طابقنا بطاقة واحدة مع سطرها ✓' : n === 2 ? 'طابقنا بطاقتين مع سطريهما ✓' : `طابقنا ${count(n, 'بطاقة', 'بطاقتين', 'بطاقات', 'بطاقة')} مع ${count(n, 'سطر', 'سطرين', 'أسطر', 'سطرًا')} ✓`;
+  }
   /** Says what a condition could not read, before anybody trusts it. */
   function doubts(v) {
-    const R = st.rows.slice(1), out = [], name = i => R[i][st.col] || 'سطر ' + (i + 1), some = a => a.slice(0, 4).join('، ') + (a.length > 4 ? '…' : ''), ask = [st.when && asking() && [st.when, holds(st.rows, st.when, rest())], ...(/^(each|send)$/.test(st.mode) ? st.notes.filter(n => n.text.trim()).map(n => [n, holds(st.rows, n, rest())]) : [])].filter(Boolean), told = new Set();
+    const R = st.rows.slice(1), out = [], name = i => R[i][st.col] || 'سطر ' + (i + 1), some = a => a.slice(0, 4).join('، ') + (a.length > 4 ? '…' : ''), ask = [st.when && asking() && [st.when, ruleOf(st.when)], ...(/^(each|send)$/.test(st.mode) ? st.notes.filter(n => n.text.trim()).map(n => [n, holds(st.rows, n, rest())]) : [])].filter(Boolean), told = new Set();
     for (const [c, h] of ask) { const u = byGroup(st.rows, h.unsure), k = c.h + (h.order || ''); if (u.length && !told.has(k)) out.push(`لم أفهم «${c.h}» عند: `, ...fixes(u.map(i => [name(i), i + 1, st.rows[0].indexOf(c.h)]), 4), '، فلم أحسبهم. '); if (h.sure === false && !told.has(k)) out.push(`قرأت تواريخ «${c.h}» هكذا: يوم ثم شهر. `); told.add(k); }
     if (v.past) { if (v.past.twice.length) out.push(`اسم مكرر، فلم أقارنه بالجدول السابق: ${some(v.past.twice)}. `); if (v.past.rows.every(r => r === null)) out.push('لا اسم مشترك بين الجدولين. تأكد من عمود الاسم. '); else if (v.past.gone.length && !st.only.length) out.push(`كانوا في الجدول السابق وليسوا هنا: ${some(v.past.gone)}. `); }
     if (out.length) $('msg').append(...out);
@@ -387,16 +418,15 @@
   }
   const canSend = !host.save && (() => { try { return navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] }); } catch (e) { return false; } })();
   /** The files of one person: the picture, and whatever this kind of work adds to it. */
-  async function filesOf(j) { const f = fileName(j.name), out = j.more ? await j.more(f) : []; return j.noPicture ? out : [{ name: f + '.png', blob: await png(j.make()), type: 'image/png' }, ...out]; }
+  async function filesOf(j) { const f = fileName(j.name), out = j.more ? await j.more(f) : []; return [{ name: f + '.png', blob: await png(j.make()), type: 'image/png' }, ...out]; }
   function figure(j) {
     const img = el('img', { alt: 'صورة ' + j.name }), b = el('button', { textContent: canSend ? 'أرسل' : 'احفظ', disabled: true }), two = j.second ? el('button', { textContent: j.second, disabled: true }) : ''; let files;
     b.setAttribute('aria-label', (canSend ? 'أرسل ' : 'احفظ ') + j.name);
     if (j.to) b.textContent = 'الصورة';
-    const f = el('figure', {}, img, el('figcaption', {}, el('span', { textContent: j.name }), el('span', { className: 'do' }, two, ...(j.to ? doors(j) : []), b)), j.to ? el('details', { className: 'text' }, el('summary', { textContent: 'نص الرسالة' }), el('p', { textContent: j.plain, dir: 'auto' })) : '');
+    const f = el('figure', {}, img, el('figcaption', {}, el('span', { textContent: j.name }), el('span', { className: 'do' }, two, ...(j.to ? doors(j) : []), b)), j.to ? el('details', { className: 'text' }, el('summary', { textContent: 'نص الرسالة' }), el('p', { textContent: j.plain, dir: 'auto' }), j.link ? el('a', { href: j.link, target: '_blank', rel: 'noopener', className: 'peek', textContent: 'افتح بطاقته كما يراها' }) : '') : '');
     f.draw = async me => {
       const blob = await png(j.make()); files = await filesOf(j); if (me !== run) return;
       img.src = URL.createObjectURL(blob); b.disabled = false; if (two) two.disabled = false;
-      if (j.sound) f.querySelector('figcaption').before(el('audio', { controls: true, preload: 'metadata', src: URL.createObjectURL(files.find(x => /mp3$/.test(x.name)).blob) }));
     };
     if (two) two.onclick = () => { const x = files[files.length - 1]; save(x.name, x.blob); };
     b.onclick = async () => {
@@ -444,21 +474,6 @@
     return `${count(jobs.length, 'تقويم', 'تقويمان', 'تقاويم', 'تقويمًا')} جاهزة`.replace('واحد جاهزة', 'واحد جاهز').replace('تقويمان جاهزة', 'تقويمان جاهزان');
   }
 
-  /* ---------- a voice for each person ---------- */
-
-  async function renderSpeech(v, me) {
-    const head = v.rows[0], G = groups(v.rows, v.col, false), lang = g => langFor(g, v) || (isArabic(head.join('')) ? 'ar' : 'en'), silent = new Set(); $('count').textContent = 'أجهّز الأصوات…';
-    await Promise.all([...new Set(G.map(lang))].map(loadSound)); if (me !== run) return '';
-    jobs = G.map(g => {
-      const L = lang(g), row = v.rows[g.rows[0] + 1], s = script(L, head, row, [v.col, ...head.map((h, j) => isLangCol(h) ? j : -1)], st.title); s.silent.forEach(x => silent.add(x));
-      return s.keys.length && { name: g.name, sound: true, noPicture: true, make: () => cardOf(v, g), more: async f => [{ name: f + '.mp3', blob: joinSound(L, s.keys), type: 'audio/mpeg' }] };
-    }).filter(Boolean);
-    if (!jobs.length) throw Error('الصوت يعمل الآن لجداول المناوبات فقط: أيام الأسبوع، والمكان، وعدد الساعات. جرّب مثال «مناوبات».');
-    if (silent.size) $('msg').append(`لن يُنطق هذا، لأنه بلا تسجيل: ${[...silent].slice(0, 5).join('، ')}. `);
-    $('msg').append('الأصوات آلية. اسمع مقطعًا قبل أن ترسله.');
-    return `${count(jobs.length, 'مقطع', 'مقطعان', 'مقاطع', 'مقطعًا')} صوتية جاهزة`.replace('واحد صوتية جاهزة', 'صوتي جاهز').replace('مقطعان صوتية جاهزة', 'مقطعان جاهزان');
-  }
-
   /* ---------- a message for each person, and one button for all of them ---------- */
 
   const country = () => stored.get('country') || '968';
@@ -467,7 +482,7 @@
   const session = { get() { try { return JSON.parse(sessionStorage.getItem('myline-send')); } catch (e) { return null; } }, set(v) { try { v ? sessionStorage.setItem('myline-send', JSON.stringify(v)) : sessionStorage.removeItem('myline-send'); } catch (e) { /* the browser keeps nothing: fine */ } } };
   const forget = () => session.set(null);
   // A phone may close this page while WhatsApp is open, so the table and the place in the list wait in this tab
-  const hold = () => session.set({ st, opened: [...opened], reviewed, began });
+  const hold = () => session.set({ st, opened: [...opened], reviewed, began, ui: UI });
   let began = 0;           // when the first chat of this round was opened
   const uid = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => ALPHABET[b % 31]).join('');
   const letters = n => count(n, 'رسالة', 'رسالتين', 'رسائل', 'رسالة').replace(/ واحد$/, ' واحدة');
@@ -475,20 +490,23 @@
   const whereTo = (row, C) => ({ wa: C.phone < 0 ? { why: '' } : phoneOf(row[C.phone], country()), mail: C.mail < 0 ? { why: '' } : mailOf(row[C.mail]) });
   function renderSend(v) {
     const rows = chosen(), C = contactCols(rows[0]), bad = [], seen = new Map(), G = groups(v.rows, v.col, false), my = phoneOf(stored.get('mine'), country()), me_ = my.n || ''; if (stored.get('mine') && !me_) $('msg').append(`رقمك الذي يصل إليه الرد: ${my.why}. `);
+    const wrong = mended(), FIX = ar => ar ? ['تصحيح', 'هذه بدل الرسالة التي وصلتك قبلها.'] : ['Correction', 'This replaces the message you had before.'];
     jobs = G.map(g => {
-      const i = g.rows[0] + 1, L = langFor(g, v), tell = teller(L), head = v.rows[0], cell = wasCell(v, g), note = [...notesOf(v, g).map(tell), ...payLine(v, g)], pairs = head.map((h, j) => j === v.col || isLangCol(h) && st.lang ? null : cell && cell(j, v.rows[i], tell, L) || [tell(h), tell(v.rows[i][j])]).filter(Boolean).map(p => p.slice(0, 2));
-      const say_ = star => messageOf({ L, hello: st.hello, end: [...note, st.end, st.org, replies(L, g.name, me_, owes(v.at[g.rows[0]]))].filter(t => t.trim()).join('\n\n'), title: tell(st.title), name: g.name, pairs, star }), subject = [tell(st.title), g.name].filter(Boolean).join('، ');
+      const i = g.rows[0] + 1, L = langFor(g, v), tell = teller(L), head = v.rows[0], cell = wasCell(v, g), fix_ = wrong.has(v.at[g.rows[0]]) && FIX(L ? L === 'ar' || L === 'ur' : isArabic(tsv(v.rows))), note = [...notesOf(v, g).map(tell), ...payLine(v, g)], pairs = head.map((h, j) => j === v.col || isLangCol(h) && st.lang ? null : cell && cell(j, v.rows[i], tell, L) || [tell(h), tell(v.rows[i][j])]).filter(Boolean).map(p => p.slice(0, 2));
+      const say_ = star => messageOf({ L, hello: st.hello, end: [fix_ ? fix_[1] : '', ...note, st.end, st.org, replies(L, g.name, me_, owes(v.at[g.rows[0]]))].filter(t => t.trim()).join('\n\n'), title: [fix_ && fix_[0], tell(st.title)].filter(Boolean).join('، '), name: g.name, pairs, star }), subject = [fix_ && fix_[0], tell(st.title), g.name].filter(Boolean).join('، ');
       const to = whereTo(rows[i], C);
       for (const k of ['wa', 'mail']) { const n = to[k].n, cell_ = [v.at[g.rows[0]] + 1, k === 'wa' ? C.phone : C.mail]; if (to[k].why) bad.push([`${g.name}: ${to[k].why}`, ...cell_]); if (n) { if (seen.has(n)) bad.push([`${seen.get(n)} و${g.name}: ${k === 'wa' ? 'الرقم' : 'الإيميل'} نفسه`, ...cell_]); else seen.set(n, g.name); } }
-      return { name: g.name, to, subject, plain: say_(false), bold: say_(true), make: () => cardOf(v, g, { cell, note }) };
+      const more = { cell, note, before: fix_ && fix_[0] }, link = linkOf(pieceOf(v, g, more));
+      return { name: g.name, to, subject, L, link, fix: !!fix_, f: factsOf(v.at[g.rows[0]]), plain: say_(false), bold: withLink(say_(true), link, L), long: withLink(say_(false), link, L), make: () => cardOf(v, g, more) };
     });
     if (!jobs.length) throw Error('لا أحد في هذه المجموعة.');
     if (C.phone < 0 && C.mail < 0) $('msg').append('أضف عمود الهاتف أو الإيميل، واكتب فيه، فتظهر أزرار الإرسال.');
-    troubled = bad; if (bad.length) $('msg').append('راجع هؤلاء قبل الإرسال: ', ...fixes(bad), '.');
-    hold(); nextOne(); everyone();
+    troubled = bad; if (bad.length) $('msg').append('راجع هؤلاء قبل الإرسال: ', ...fixes(bad), '. ');
+    const mend = jobs.filter(j => j.fix), some_ = mend.slice(0, 4).map(j => j.name).join('، ') + (mend.length > 4 ? '…' : ''); if (mend.length && !(st.when && st.when.op === 'mended')) $('msg').append(`تغيّر بعد أن أرسلت: ${some_}. `, el('button', { id: 'mend', textContent: mend.length === 1 ? `أرسل التصحيح إلى ${mend[0].name} وحده` : `أرسل التصحيح إليهم وحدهم (${mend.length})`, onclick: () => { st.when = MENDED; st.only = []; paintWho(); render(); } }));
+    proof(); hold(); nextOne(); everyone();
     const who = whom() ? ` (${whom()})` : ''; return `${count(jobs.length, 'رسالة', 'رسالتان', 'رسائل', 'رسالة').replace(/ واحد$/, ' واحدة')}${who}، لكل شخص سطره`;
   }
-  const doorTo = (how, j) => how === 'wa' ? waLink(j.to.wa.n, j.bold) : mailLink(j.to.mail.n, j.subject, j.plain);
+  const doorTo = (how, j) => how === 'wa' ? waLink(j.to.wa.n, j.bold) : mailLink(j.to.mail.n, j.subject, j.long || j.plain);
   function door(how, j, text) {
     const a = el('a', { className: 'go', textContent: text, href: doorTo(how, j) }); if (how === 'wa') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     a.addEventListener('click', () => { if (!opened.size) began = Date.now(); opened.add(idOf(how, j)); record(how, j, 'opened'); hold(); setTimeout(() => { doorsNow(); nextOne(); }, 50); }); return a;
@@ -501,7 +519,7 @@
     const first = j && can.length > 1 && n === 1 && reviewed !== batch();
     const a = first ? el('button', { textContent: `راجع ${letters(can.length)}`, onclick: () => review() }) : j ? door(way(j), j, `${way(j) === 'wa' ? 'واتساب' : 'إيميل'}: ${j.name} (${n} من ${can.length})`) : el('button', { textContent: 'ابدأ من جديد', onclick: () => { opened = new Set(); hold(); doorsNow(); nextOne(); } });
     a.id = 'next'; a.hidden = !can.length; old.replaceWith(a);
-    $('note').textContent = !can.length ? '' : j ? n > 1 ? `فتحت ${n - 1} من ${can.length}.` : 'تُفتح المحادثة والرسالة مكتوبة، وأنت تضغط إرسال. الصورة لا تذهب معها: لها زر وحدها.' : 'فتحت محادثاتهم كلها.';
+    $('note').textContent = !can.length ? '' : j ? n > 1 ? `فتحت ${n - 1} من ${can.length}.` : j.link ? 'تُفتح المحادثة والرسالة مكتوبة، وفيها رابط بطاقته. أنت تضغط إرسال فقط.' : 'تُفتح المحادثة والرسالة مكتوبة، وأنت تضغط إرسال. الصورة لا تذهب معها: لها زر وحدها.' : 'فتحت محادثاتهم كلها.';
     if (can.length && !j) after(`فتحت ${count(can.length, 'محادثة', 'محادثتين', 'محادثات', 'محادثة').replace(/ واحد$/, ' واحدة')}`); else $('after').hidden = true;
   }
 
@@ -511,8 +529,8 @@
   function review(how) {
     const way = how || (jobs.some(j => j.to.wa.n) ? 'wa' : 'mail'), ok = jobs.filter(j => how ? j.to[how].n : j.to.wa.n || j.to.mail.n), out = jobs.filter(j => !ok.includes(j)), j = ok[0], box = $('review'), img = el('img', { alt: 'صورة ' + j.name }), done_ = () => { reviewed = batch(); hold(); box.close(); }; png(j.make()).then(b => { img.src = URL.createObjectURL(b); });
     const go = how ? el('button', { className: 'main', id: 'go', textContent: `أرسل الآن ${letters(ok.length)}`, onclick: () => { done_(); nextOne(); sendAll(how); } }) : door(j.to.wa.n ? 'wa' : 'mail', j, `ابدأ بـ ${j.name}`); if (!how) { go.id = 'go'; go.classList.add('main'); go.addEventListener('click', done_); }
-    box.replaceChildren(el('h2', { textContent: 'قبل أن ترسل' }), el('ul', {}, el('li', { textContent: `${count(ok.length, 'رسالة', 'رسالتان', 'رسائل', 'رسالة').replace(/ واحد$/, ' واحدة')} ${ok.length === 2 ? 'ستخرجان' : 'ستخرج'} ${how ? (how === 'wa' ? 'بواتساب' : 'بالإيميل') : way === 'wa' ? 'بواتساب، واحدة بعد أخرى' : 'بالإيميل، واحدة بعد أخرى'}` }), !how && way === 'wa' ? el('li', { textContent: 'يصل النص الذي تحت. والصورة ترسلها بعده إن أردت، من زر «الصورة»' }) : '', whom() ? el('li', { textContent: 'إلى: ' + whom() }) : '', out.length ? el('li', { className: 'w' }, 'لن تصل إلى: ' + out.slice(0, 6).map(x => x.name).join('، ') + (out.length > 6 ? '…' : '')) : '', troubled.length ? el('li', { className: 'w' }, 'صحّح: ', ...fixes(troubled, 4)) : ''),
-      el('h3', { textContent: `هكذا تصل إلى ${j.name}` }), ...(how === 'wa' ? [el('p', { textContent: TEMPLATE.replace('{{1}}', j.hi || j.name) })] : [el('p', { className: 'sample', dir: 'auto', textContent: j.plain })]), how ? img : '', el('div', { className: 'row' }, go, el('button', { textContent: 'رجوع', onclick: () => box.close() }))); box.showModal(); box.scrollTop = 0;
+    box.replaceChildren(el('h2', { textContent: 'قبل أن ترسل' }), el('ul', {}, el('li', { textContent: `${count(ok.length, 'رسالة', 'رسالتان', 'رسائل', 'رسالة').replace(/ واحد$/, ' واحدة')} ${ok.length === 2 ? 'ستخرجان' : 'ستخرج'} ${how ? (how === 'wa' ? 'بواتساب' : 'بالإيميل') : way === 'wa' ? 'بواتساب، واحدة بعد أخرى' : 'بالإيميل، واحدة بعد أخرى'}` }), !how && way === 'wa' ? el('li', { textContent: j.link ? 'يصل النص الذي تحت، ومعه رابط يفتح بطاقته وحده' : 'يصل النص الذي تحت. والصورة ترسلها بعده إن أردت، من زر «الصورة»' }) : '', whom() ? el('li', { textContent: 'إلى: ' + whom() }) : '', out.length ? el('li', { className: 'w' }, 'لن تصل إلى: ' + out.slice(0, 6).map(x => x.name).join('، ') + (out.length > 6 ? '…' : '')) : '', troubled.length ? el('li', { className: 'w' }, 'صحّح: ', ...fixes(troubled, 4)) : ''),
+      el('h3', { textContent: `هكذا تصل إلى ${j.name}` }), ...(how === 'wa' ? [el('p', { textContent: TEMPLATE.replace('{{1}}', j.hi || j.name) })] : [el('p', { className: 'sample', dir: 'auto', textContent: j.plain }), !how && j.link ? el('p', {}, el('a', { href: j.link, target: '_blank', rel: 'noopener', textContent: 'افتح بطاقته كما يراها' })) : '']), how ? img : '', el('div', { className: 'row' }, go, el('button', { textContent: 'رجوع', onclick: () => box.close() }))); box.showModal(); box.scrollTop = 0;
   }
 
   /* Everybody at once. The sending is done by a small program in the person's own Google account: src/postman.js */
@@ -523,7 +541,7 @@
   /** post.html is the only page here that may use the internet, and it is not even loaded before this. */
   function post(body, link = mySender()) {
     ask_ = ask_ || new Promise((ok, no) => {
-      const f = el('iframe', { src: 'post.html', hidden: true, title: 'الإرسال' }), waiting = new Map(); let n = 0; const late = setTimeout(() => { ask_ = null; f.remove(); no(Error('frame')); }, 15000);
+      const f = el('iframe', { src: at_('post.html'), hidden: true, title: 'الإرسال' }), waiting = new Map(); let n = 0; const late = setTimeout(() => { ask_ = null; f.remove(); no(Error('frame')); }, 15000);
       addEventListener('message', e => {
         if (e.source !== f.contentWindow || e.origin !== location.origin) return;
         if (e.data.ready) { clearTimeout(late); return ok((url, b) => new Promise(r => { const id = ++n; waiting.set(id, r); setTimeout(() => { if (waiting.delete(id)) r({ error: 'net' }); }, 70000); f.contentWindow.postMessage({ id, url, body: b }, location.origin); })); }
@@ -552,7 +570,7 @@
       for (const k of ['mail', 'wa']) if (n(k)) row.append(el('button', { className: 'main', id: 'all-' + k, textContent: `أرسل ${letters(n(k))} ${k === 'mail' ? 'بالإيميل' : 'بواتساب'}`, onclick: () => reviewed === batch() ? sendAll(k) : review(k) }));
       if (any) box.append(el('div', { className: 'me' }, el('label', { className: 'fld' }, 'جرّب على نفسك أولًا: بريدك أو رقمك', el('input', { id: 'me', dir: 'ltr', autocomplete: 'off', value: forMe(), onchange: e => stored.set('me', e.target.value.trim()) })), el('button', { id: 'tome', textContent: 'أرسل لي أول رسالة', onclick: toMe })));
       if (n('wa') && st.end.trim()) box.append(el('p', { className: 'small', id: 'fixed', textContent: 'في واتساب تصل الصورة مع النص الذي وافقت عليه واتساب فقط، فلا يصل الكلام الذي أضفته. في الإيميل يصل كله.' }));
-    } else say_.textContent = note || 'تعدّه مرة واحدة، ثم ترسل للكل بضغطة: من بريدك في Gmail، أو من رقم واتساب للأعمال.';
+    } else say_.textContent = note || (helper('') ? 'نعدّه معك مرة واحدة، ثم ترسل للكل بضغطة: من بريدك في Gmail، أو من رقم واتساب للأعمال.' : 'تعدّه مرة واحدة، ثم ترسل للكل بضغطة: من بريدك في Gmail، أو من رقم واتساب للأعمال.');
     if (any) row.append(el('button', { id: 'dry', textContent: 'تجربة بلا إرسال', onclick: () => sendAll(any, true) }));
     box.append(setup(link));
   }
@@ -565,17 +583,22 @@
       state.textContent = 'أسأل حسابك…'; const a = await post({ how: 'hello' }, l); if (!a.ok) { state.textContent = why(a.error); return; }
       stored.set('sender', `${l.url}#${l.key}`); team_.me = a; everyone(`جاهز. بقي لك اليوم ${a.mail} إيميل. واتساب: ${a.wa ? 'جاهز' : 'لم تعدّه بعد'}.`);
     };
-    return el('details', { id: 'setup' }, el('summary', { textContent: link ? 'تغيير الإعداد' : 'الإعداد، مرة واحدة فقط' }),
+    const self = [
       el('h3', { textContent: 'الإيميل: من بريدك في Gmail، مجانًا' }),
       el('p', { className: 'small', textContent: `ست خطوات، نحو خمس دقائق، من حاسوب. فتحت الصفحة من هاتفك؟ أعدّه من الحاسوب، ثم انقل الرابط إلى هاتفك.` }), wizard(copy('انسخ الكود', postmanCode(key), 'code'), el('label', { className: 'fld' }, 'ألصق الرابط هنا', paste), state),
-      el('details', { id: 'film' }, el('summary', { textContent: 'شاهد الخطوات في فيديو قصير' }), el('video', { controls: true, preload: 'none', playsInline: true, src: 'help/setup.mp4', poster: 'help/setup.jpg' })),
+      el('details', { id: 'film' }, el('summary', { textContent: 'شاهد الخطوات في فيديو قصير' }), el('video', { controls: true, preload: 'none', playsInline: true, src: at_('help/setup.mp4'), poster: at_('help/setup.jpg') })),
       el('p', { className: 'small', textContent: 'يسمح Google بمئة إيميل في اليوم للحساب المجاني.' }),
       el('h3', { textContent: 'واتساب: من رقم للأعمال، بأجر قليل' }),
       el('ol', {}, li('أنشئ حسابًا في ', out('خدمة واتساب الرسمية', 'https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started'), '. تعطيك رقمًا تجريبيًا مجانيًا يرسل إلى خمسة أرقام.'),
         li('أنشئ فيها قالبًا من نوع ', en('Utility'), '، رأسه صورة، ونصه هذا، وانتظر الموافقة عليه: ', el('q', { textContent: TEMPLATE }), ' ', copy('انسخ النص', TEMPLATE, 'wa-text')),
         li('في مشروع Google نفسه، افتح ', en('Project Settings › Script properties'), '، وأضف ', en('WA_TOKEN'), ' و', en('WA_PHONE_ID'), ' و', en('WA_TEMPLATE'), '. المفتاح السري يبقى في حسابك، ولا تكتبه في هذه الصفحة.')),
-      link ? el('p', {}, copy('انسخ الرابط لهاتفك', `${link.url}#${link.key}`, 'carry')) : '');
+      link ? el('p', {}, copy('انسخ الرابط لهاتفك', `${link.url}#${link.key}`, 'carry')) : ''];
+    /* Most people should not have to do this themselves. With a contact in src/config.js the page offers to do it with them; without one, only the steps are here. */
+    const ask = !link && helper('أريد إعداد «الإرسال للجميع» في سطري.'), title = link ? 'تغيير الإعداد' : 'الإعداد، مرة واحدة فقط';
+    return el('details', { id: 'setup' }, el('summary', { textContent: title }), ...(ask ? [el('p', { textContent: 'نعدّه معك في جلسة واحدة. يبقى كل شيء في حساب Google الذي لك، ولا نطلب كلمة سرك أبدًا.' }), el('p', {}, el('a', { id: 'setup-ask', className: 'button main', href: ask, target: '_blank', rel: 'noopener noreferrer', textContent: 'اطلب الإعداد' })), el('details', { id: 'self' }, el('summary', { textContent: 'أو أعدّه بنفسي' }), ...self)] : self));
   }
+  /** A message to whoever runs this page, or nothing when they left no address. */
+  const helper = text => CONTACT.whatsapp ? waLink(CONTACT.whatsapp, text) : CONTACT.mail ? mailLink(CONTACT.mail, text, text) : '';
   /** One step at a time, each with a drawing of where to press. It opens where it was left. */
   function wizard(code, box, state) {
     const last_ = SETUP.length - 1, w = el('div', { id: 'steps' }), go = n => { stored.set('step', n ? String(n) : ''); show_(n); };
@@ -625,6 +648,14 @@
   function setMonths(list) { try { list.length ? localStorage.setItem('myline-months', JSON.stringify(list)) : localStorage.removeItem('myline-months'); return true; } catch (e) { return false; } }
   const slim = () => Object.fromEntries(FIELDS.map(k => [k, st[k]])), full_ = 'ذاكرة المتصفح لا تتسع لهذا. نزّل ملف النسخة، وامسح شهرًا قديمًا.';
   let bookNote = '', sure = false;
+  /** After you said yes once, a new month is kept by itself: when its first message goes, or its first payment is written. */
+  function autoKeep() {
+    if (st.book || st.sample || !stored.get('auto')) return; const month = monthOf(st.title, localDay()); if (months().some(m => m.month === month && (m.st.title || '') === (st.title || ''))) { bookNote = 'عندك شهر محفوظ بهذا العنوان، فلم أحفظ هذا فوقه. افتحه من القائمة، أو غيّر العنوان.'; return; }
+    for (const x of st.log) if (!x.id) x.id = uid(); if (addBook(month)) bookNote = 'حُفظ هذا الشهر على جهازك، كما وافقت من قبل.';
+  }
+  const daysSince = d => d ? Math.round((Date.parse(localDay()) - Date.parse(d)) / 864e5) : 0, backupDue = () => stored.get('backup') ? daysSince(stored.get('backup')) >= 30 : daysSince(stored.get('since')) >= 7;
+  const keepCopy = () => { save(fileName(`${BRAND} ${st.title || 'أشهري'}`) + '.json', new Blob([handover(months(), localDay())], { type: 'application/json' })); stored.set('backup', localDay()); paintBook(); };
+  const backupBox = () => backupDue() ? el('div', { id: 'backup', className: 'warn row' }, el('span', { textContent: stored.get('backup') ? `آخر نسخة احتياطية قبل ${daysSince(stored.get('backup'))} يومًا. إن ضاع الجهاز ضاع ما بعدها.` : 'سجلك في هذا المتصفح وحده، وبلا نسخة احتياطية. إن ضاع الجهاز ضاع معه.' }), el('button', { id: 'backup-now', textContent: 'نزّل نسخة الآن', onclick: keepCopy })) : '';
   /** Once a month is kept, every change goes into it. */
   function keepBook() {
     if (st.book) { const all = months(), m = all.find(x => x.id === st.book), s = slim(); if (m && JSON.stringify(m.st) !== JSON.stringify(s)) { m.st = s; m.saved = Date.now(); if (!setMonths(all)) bookNote = full_; else if (m.team) soon(); } }
@@ -632,8 +663,8 @@
   }
   function addBook(month, from = '') { const all = months(), before = all.find(m => m.id === from), team = before && before.team ? { rev: 0, base: null } : undefined, id = team ? month + before.id.slice(7) : `${month}-${uid().slice(0, 4)}`; if (all.some(m => m.id === id)) { openBook(id); return true; } st.book = id; st.sample = ''; if (!setMonths([...all, { id, month, from, saved: Date.now(), st: slim(), team }])) { st.book = ''; bookNote = full_; return false; } stored.set('book', id); if (team) soon(200); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => 0); return true; }
   function openBook(id) {
-    const m = months().find(x => x.id === id); if (!m) return; stored.set('book', id); prev = null; sheets = []; opened = new Set(); reviewed = ''; sure = false; bookNote = ''; sheetClosed();
-    st = { ...st, spent: '', sum: {}, notes: [], end: '', log: [], sent: [], org: '', merge: false, ...m.st, book: id, sample: '', told: [], old: null, when: null, only: [], by: '', heads: {}, cards: false, start: '', low: [], away: { ...st.away, who: [] } }; if (!known(st.mode)) st.mode = 'each'; paint();
+    const m = months().find(x => x.id === id); if (!m) return; blank = false; ownAddress(); stored.set('book', id); prev = null; sheets = []; opened = new Set(); reviewed = ''; sure = false; bookNote = ''; sheetClosed();
+    st = { ...st, spent: '', sum: {}, notes: [], end: '', log: [], sent: [], org: '', merge: false, ...m.st, book: id, sample: '', told: [], old: null, when: null, only: [], by: '', heads: {}, cards: false, start: '', away: { ...st.away, who: [] } }; if (!known(st.mode)) st.mode = 'each'; paint();
   }
   function goNewMonth() {
     const all = months(), now = all.find(m => m.id === st.book), next = nextMonth(now.month), there = all.find(m => m.from === now.id); if (there) { openBook(there.id); bookNote = 'هذا الشهر كان محفوظًا، ففتحته.'; return paintBook(); }
@@ -643,13 +674,14 @@
   function takeOver(list) { if (!list.length) return say('ملف النسخة فارغ أو تالف.'); const j = joinMonths(months(), list); if (!setMonths(j.months)) return say(full_); openBook(list.reduce((a, m) => m.month > a.month || m.month === a.month && m.saved > a.saved ? m : a).id); bookNote = j.fresh ? `فتحت الملف: ${count(j.fresh, 'شهر', 'شهران', 'أشهر', 'شهرًا')}.` : 'ما في الملف موجود هنا كله.'; paintBook(); }
   const forgetful = /iPad|iPhone|iPod/.test(navigator.userAgent) || /^((?!chrome|android|firefox).)*safari/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent), alone_ = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   function paintBook() {
-    const box = $('book'), all = months(), now = all.find(m => m.id === st.book), small = t => el('p', { className: 'small', textContent: t }); box.hidden = !!st.sample && !all.length; if (!now) $('private').textContent = 'جدولك لا يغادر جهازك. لا يخرج إلا ما ترسله أنت.'; if (box.hidden) return;
+    const box = $('book'), all = months(), now = all.find(m => m.id === st.book), small = t => el('p', { className: 'small', textContent: t }); box.hidden = (blank || !!st.sample) && !all.length; if (!now) $('private').textContent = 'جدولك لا يغادر جهازك. لا يخرج إلا ما ترسله أنت.'; if (box.hidden) return;
     const list = all.length ? el('select', { id: 'months', ariaLabel: 'أشهرك المحفوظة', onchange: e => e.target.value && openBook(e.target.value) }, ...(now ? [] : [el('option', { value: '', textContent: 'افتح شهرًا محفوظًا' })]), ...all.map(m => el('option', { value: m.id, selected: m === now, textContent: [monthName(m.month), m.st.title].filter(Boolean).join(' · ') })).reverse()) : '';
-    if (!now) return box.replaceChildren(el('div', { className: 'row' }, st.sample ? '' : el('button', { id: 'keep-month', textContent: 'احفظ هذا الشهر على جهازي', onclick: () => { for (const x of st.log) if (!x.id) x.id = uid(); addBook(monthOf(st.title, localDay())); paint(); } }), list), small(bookNote || (st.sample ? '' : 'تجده الشهر القادم، فتغيّر المبالغ فقط. يبقى في هذا المتصفح وحده، فلا تحفظه على جهاز يستعمله غيرك.')));
+    if (!now) return box.replaceChildren(el('div', { className: 'row' }, st.sample || blank ? '' : el('button', { id: 'keep-month', textContent: 'احفظ هذا الشهر على جهازي', onclick: () => { for (const x of st.log) if (!x.id) x.id = uid(); if (addBook(monthOf(st.title, localDay()))) { stored.set('auto', '1'); if (!stored.get('since')) stored.set('since', localDay()); } paint(); } }), list), small(bookNote || (st.sample || blank ? '' : 'تجده الشهر القادم، فتغيّر المبالغ فقط. وبعد هذه الموافقة تُحفظ أشهرك الجديدة وحدها. كلها في هذا المتصفح وحده، فلا تحفظها على جهاز يستعمله غيرك.')), all.length ? backupBox() : '');
     const was = box.querySelector('#copy'), focus_ = document.activeElement && box.contains(document.activeElement) && document.activeElement.id; $('private').textContent = now.team ? 'هذا الشهر محفوظ في حساب Google لجهتك، ويراه فريقك. لا يصل إلينا.' : 'جدولك لا يغادر جهازك. لا يخرج إلا ما ترسله أنت.'; if (focus_ === 'new-name') return;
     box.replaceChildren(el('div', { className: 'row' }, list, el('button', { id: 'new-month', textContent: `ابدأ ${monthName(nextMonth(now.month))}`, onclick: goNewMonth })), bookNote ? small(bookNote) : '',
+      backupBox(),
       el('details', { id: 'copy', open: !!(was && was.open) }, el('summary', { textContent: 'نسخة احتياطية، أو تسليم لمسؤول جديد' }), small('ملف واحد فيه أشهرك كلها. يفتحه المسؤول الجديد من زر «ملف». فيه الأسماء والأرقام، فلا تعطه لغيره.' + (forgetful && !alone_ ? ' متصفح Safari قد يمسح السجل إن لم تفتح الصفحة أسبوعًا، فنزّل نسخة كل شهر، أو أضف الصفحة إلى الشاشة الرئيسية قبل أن تحفظ فيها.' : '')),
-        el('div', { className: 'row' }, el('button', { id: 'hand', className: 'main', textContent: 'نزّل الملف', onclick: () => save(fileName(`${BRAND} ${st.title || 'أشهري'}`) + '.json', new Blob([handover(months(), localDay())], { type: 'application/json' })) }), now.team && !(team_.me && team_.me.admin) ? '' : el('button', { id: 'drop-month', textContent: sure ? 'اضغط مرة أخرى لتمسحه' : now.team ? `امسح ${monthName(now.month)} عند الفريق كله` : `امسح ${monthName(now.month)} من جهازي`, onclick: async () => { if (!sure) { sure = true; return paintBook(); } sure = false; if (now.team && now.team.rev) { const a = await post({ how: 'drop', id: now.id }); if (!a.ok) { bookNote = why(a.error); return paintBook(); } } const left = months().filter(m => m.id !== now.id); setMonths(left); hist.length = 0; bookNote = ''; if (left.length) openBook(left.at(-1).id); else { st.book = ''; stored.set('book', ''); forget(); useSample('grades'); } } }))), teamForm(now));
+        el('div', { className: 'row' }, el('button', { id: 'hand', className: 'main', textContent: 'نزّل الملف', onclick: keepCopy }), now.team && !(team_.me && team_.me.admin) ? '' : el('button', { id: 'drop-month', textContent: sure ? 'اضغط مرة أخرى لتمسحه' : now.team ? `امسح ${monthName(now.month)} عند الفريق كله` : `امسح ${monthName(now.month)} من جهازي`, onclick: async () => { if (!sure) { sure = true; return paintBook(); } sure = false; if (now.team && now.team.rev) { const a = await post({ how: 'drop', id: now.id }); if (!a.ok) { bookNote = why(a.error); return paintBook(); } } const left = months().filter(m => m.id !== now.id); setMonths(left); hist.length = 0; bookNote = ''; if (left.length) openBook(left.at(-1).id); else { st.book = ''; stored.set('book', ''); forget(); blank = true; st.sample = 'grades'; st.rows = parse(SAMPLES.grades.text).rows; paint(); } } }))), el('label', { className: 'ck' }, el('input', { type: 'checkbox', id: 'auto', checked: !!stored.get('auto'), onchange: e => stored.set('auto', e.target.checked ? '1' : '') }), 'احفظ كل شهر جديد وحده، عند أول إرسال أو دفعة'), teamForm(now));
   }
 
   /* ---------- several people, one month ---------- */
@@ -658,7 +690,7 @@
      everybody. Here: what this device last knew of them, what it asks, and what it does when somebody else was first. */
   const team_ = { me: null, asking: false, busy: false, note: '', people: null, link: '', sure: '' };
   const receiptMark = () => { const l = mySender(); return l ? l.key.slice(-2).toUpperCase().replace(/\W|_/g, 'X').replace(/\d/g, d => 'ABCDEFGHJK'[d]) : ''; };
-  const clock = () => new Date().toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' });
+  const clock = () => new Date().toLocaleTimeString(UI, { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' });
   const typing_ = () => { const e = document.activeElement; return !!e && (e.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/checkbox|file/.test(e.type) && !e.closest('#book')); };
   let wait_ = 0; const soon = (ms = 1500) => { clearTimeout(wait_); wait_ = setTimeout(sync, ms); };
   const editBook = (id, f) => { const all = months(), m = all.find(x => x.id === id); if (!m) return null; f(m); setMonths(all); return m; };
@@ -706,7 +738,7 @@
     if (me && me.admin) {
       const name = el('input', { id: 'new-name', autocomplete: 'off', maxLength: 40, placeholder: 'اسم الموظف' });
       box.append(...(team_.people || []).map(p => el('div', { className: 'member' }, el('span', { textContent: p.name }), el('button', { textContent: team_.sure === p.id ? 'اضغط مرة أخرى' : 'أخرجه', onclick: async () => { if (team_.sure !== p.id) { team_.sure = p.id; return paintBook(); } team_.sure = ''; const a = await post({ how: 'remove', id: p.id }); team_.note = a.ok ? `خرج ${p.name}. لا يستطيع أن يفتح السجل بعد الآن، لكن ما رآه من قبل قد يبقى على جهازه.` : why(a.error); await loadPeople(); } }))),
-        el('div', { className: 'row' }, name, el('button', { id: 'invite', className: 'main', textContent: 'ادعُه', onclick: async () => { const n = name.value.trim(); if (!n) return name.focus(); const member = Array.from(crypto.getRandomValues(new Uint8Array(28)), b => ALPHABET[b % 31]).join(''), a = await post({ how: 'invite', name: n, member }); if (!a.ok) { team_.note = why(a.error); return paintBook(); } team_.link = `${new URL('./', location.href).href.replace(/#.*/, '')}#t.${b64(new TextEncoder().encode(`${mySender().url}#${member}`))}`; team_.asked = n; name.value = ''; name.blur(); await loadPeople(); } })));
+        el('div', { className: 'row' }, name, el('button', { id: 'invite', className: 'main', textContent: 'ادعُه', onclick: async () => { const n = name.value.trim(); if (!n) return name.focus(); const member = Array.from(crypto.getRandomValues(new Uint8Array(28)), b => ALPHABET[b % 31]).join(''), a = await post({ how: 'invite', name: n, member }); if (!a.ok) { team_.note = why(a.error); return paintBook(); } team_.link = `${new URL('./', location.href).href.replace(/[?#].*/, '')}#t.${b64(new TextEncoder().encode(`${mySender().url}#${member}`))}`; team_.asked = n; name.value = ''; name.blur(); await loadPeople(); } })));
       if (team_.link) { const text = `دعوة إلى سجل ${st.org || 'الفريق'} في ${BRAND}. افتح الرابط من جهازك:\n${team_.link}`, c = el('button', { id: 'copy-invite', textContent: 'انسخ الدعوة', onclick: async () => { try { await navigator.clipboard.writeText(text); c.textContent = '✓ نُسخت'; } catch (e) { c.after(el('textarea', { className: 'code', readOnly: true, value: text, dir: 'ltr' })); } } }); box.append(small(`دعوة ${team_.asked} جاهزة. أرسلها إليه وحده: من معه الرابط يقرأ السجل، ويرسل من بريد الجهة.`), el('div', { className: 'row' }, c, el('a', { className: 'go', textContent: 'أرسلها بواتساب', target: '_blank', rel: 'noopener noreferrer', href: `https://wa.me/?text=${encodeURIComponent(text)}` }))); }
     }
     box.append(el('button', { id: 'sync-now', textContent: 'حدّث الآن', onclick: () => { clearTimeout(wait_); sync(); } })); return box;
@@ -723,7 +755,7 @@
   /* ---------- the record: to whom, what, when, and by whom ---------- */
 
   const STATE = { opened: { wa: 'فُتحت محادثته', mail: 'فُتح البريد' }, sent: { mail: 'أُرسلت بالإيميل' }, accepted: { wa: 'قبلتها واتساب' }, failed: { wa: 'لم تُرسل', mail: 'لم تُرسل' } }, KIND = { send: 'رسالة', pay: 'إيصال', away: 'غياب', heads: 'جدول قسم' };
-  function record(how, j, ok) { st.sent = [...st.sent, { id: uid(), t: Date.now(), who: team_.me && (team_.me.name || months().some(m => m.id === st.book && m.team) && 'مدير الفريق') || '', to: j.who || j.name, how, n: j.to[how].n, kind: st.mode, x: j.plain, ok }].slice(-3000); keepBook(); }
+  function record(how, j, ok) { st.sent = [...st.sent, { id: uid(), t: Date.now(), who: team_.me && (team_.me.name || months().some(m => m.id === st.book && m.team) && 'مدير الفريق') || '', to: j.who || j.name, how, n: j.to[how].n, kind: st.mode, x: j.plain, ok, ...(j.f ? { f: j.f } : {}) }].slice(-3000); autoKeep(); keepBook(); }
   const when_ = t => { const d = new Date(t), z = n => String(n).padStart(2, '0'); return `\u2066${d.getDate()}/${d.getMonth() + 1} ${z(d.getHours())}:${z(d.getMinutes())}\u2069`; }, stateOf = p => (STATE[p.ok] || {})[p.how] || p.ok;
   let find_ = '';
   function renderSent() {
@@ -743,11 +775,11 @@
     const L = $('list'), C = contactCols(st.rows[0]); if (!M.due && !M.left) throw Error('لا أجد عمود المطلوب. أضف إلى جدولك عمود «المطلوب»، وفيه مبلغ كل واحد.');
     if (!M.paid) { jobs = []; L.replaceChildren(el('button', { id: 'add-paid', className: 'main', textContent: 'أضف عمود «المدفوع»', onclick: () => { const due = M.due || M.left, k = st.rows[0].indexOf(due); if (!M.left) addColumn('المتبقي', due, r => r[k]); addColumn('المدفوع', due, () => '0'); paint(); } })); return 'أضف عمود المدفوع لتبدأ'; }
     const s = standing(st.rows, M, v.at), of = i => st.rows[i + 1][st.col] || 'سطر ' + (i + 1), show_ = n => showSum(addExactly([n]));
-    const press = (i, n) => { try { const a = account(st.rows, i, M), p = pay(st.rows, i, M, n), day = localDay(), book = months().find(m => m.id === st.book), key = (book ? book.month : day.slice(0, 7)).replace('-', ''), mark_ = book && book.team ? receiptMark() : ''; st.rows = p.rows; st.log = [...st.log, { i, who: of(i), amt: n, left: p.left, date: day, id: uid(), no: `${key}-${mark_}${String(st.log.filter(x => x.no.startsWith(`${key}-${mark_}`)).reduce((m, x) => Math.max(m, +(/(\d+)$/.exec(x.no) || [])[1] || 0), 0) + 1).padStart(3, '0')}` }]; st.sample = ''; other = -1; void a; paint(); } catch (e) { $('note').textContent = e.message; } };
+    const press = (i, n) => { autoKeep(); try { const a = account(st.rows, i, M), p = pay(st.rows, i, M, n), day = localDay(), book = months().find(m => m.id === st.book), key = (book ? book.month : day.slice(0, 7)).replace('-', ''), mark_ = book && book.team ? receiptMark() : ''; st.rows = p.rows; st.log = [...st.log, { i, who: of(i), amt: n, left: p.left, date: day, id: uid(), no: `${key}-${mark_}${String(st.log.filter(x => x.no.startsWith(`${key}-${mark_}`)).reduce((m, x) => Math.max(m, +(/(\d+)$/.exec(x.no) || [])[1] || 0), 0) + 1).padStart(3, '0')}` }]; st.sample = ''; other = -1; void a; paint(); } catch (e) { $('note').textContent = e.message; } };
     const G = groups(v.rows, v.col, false), nameAt = new Map(G.map(g => [v.at[g.rows[0]], g.name])), mine = st.log.filter(p => nameAt.has(p.i) && of(p.i) === p.who);
     jobs = [...mine].reverse().map(p => {
-      const name = nameAt.get(p.i), what = [['رقم الإيصال', p.no], ['دفع', show_(p.amt)], ...(st.title ? [['عن', st.title]] : []), ['التاريخ', spelled_(p.date)], ['المتبقي', show_(Math.max(0, p.left))], ...(p.left < 0 ? [['له عندنا', show_(-p.left)]] : [])], text = star => messageOf({ L: '', hello: st.hello, title: 'إيصال دفع', name, pairs: what, end: st.org, star });
-      return { name: `إيصال ${name}`, who: name, no: p.no, i: p.i, to: whereTo(st.rows[p.i + 1], C), subject: `إيصال دفع، ${name}`, plain: text(false), bold: text(true), make: () => exact(card({ name, title: 'إيصال دفع', L: '', style: st.style, logo, org: st.org, blocks: [what.map(([a, b]) => [a, b, ''])] }), [name, ...what.map(x => x[1])], name) };
+      const name = nameAt.get(p.i), what = [['رقم الإيصال', p.no], ['دفع', show_(p.amt)], ...(st.title ? [['عن', st.title]] : []), ['التاريخ', spelled_(p.date)], ['المتبقي', show_(Math.max(0, p.left))], ...(p.left < 0 ? [['له عندنا', show_(-p.left)]] : [])], text = star => messageOf({ L: '', hello: st.hello, title: 'إيصال دفع', name, pairs: what, end: st.org, star }), piece = { name, title: 'إيصال دفع', L: '', style: st.style, org: st.org, blocks: [what.map(([a, b]) => [a, b, ''])], hero: { i: 1, stamp: p.left <= 0 } }, link = linkOf(piece);
+      return { name: `إيصال ${name}`, who: name, no: p.no, i: p.i, to: whereTo(st.rows[p.i + 1], C), subject: `إيصال دفع، ${name}`, link, plain: text(false), bold: withLink(text(true), link, ''), long: withLink(text(false), link, ''), make: () => exact(card({ ...piece, logo, credit: creditOf('') }), [name, ...what.map(x => x[1])], name) };
     });
     jobs.forEach((j, k) => { if (k < 100) j.make(); });
     L.replaceChildren(el('ul', { id: 'payers' }, ...v.at.map(i => {
@@ -763,7 +795,7 @@
   /* ---------- who is away today ---------- */
 
   function renderAway(v) {
-    const C = contactCols(st.rows[0]), today = localDay(), day = `${new Intl.DateTimeFormat('ar', { weekday: 'long' }).format(new Date(today + 'T12:00'))} ${spelled(today)}`, G = groups(v.rows, v.col, false), bad = []; if (st.away.date !== today) st.away = { ...st.away, date: today, who: [] };
+    const C = contactCols(st.rows[0]), today = localDay(), day = `${new Intl.DateTimeFormat(UI, { weekday: 'long' }).format(new Date(today + 'T12:00'))} ${spelled(today)}`, G = groups(v.rows, v.col, false), bad = []; if (st.away.date !== today) st.away = { ...st.away, date: today, who: [] };
     const on = i => st.away.who.includes(i); $('list').replaceChildren(el('div', { className: 'who', id: 'absent', role: 'group', ariaLabel: 'من غاب اليوم؟' }, ...G.map(g => { const i = v.at[g.rows[0]]; return choice({ textContent: g.name, onclick: () => { st.away = { ...st.away, who: on(i) ? st.away.who.filter(x => x !== i) : [...st.away.who, i] }; render(); } }, on(i)); })));
     jobs = G.filter(g => on(v.at[g.rows[0]])).map(g => {
       const i = v.at[g.rows[0]], to = whereTo(st.rows[i + 1], C), text = awayText(st.away.text.trim() || AWAY, g.name, day).replace(/\s+/g, ' '), say_ = star => messageOf({ L: '', hello: st.hello, title: st.title, name: '', pairs: [], end: [text, st.end, st.org].filter(t => t.trim()).join('\n\n'), star }); for (const k of ['wa', 'mail']) if (to[k].why && !to[k === 'wa' ? 'mail' : 'wa'].n) bad.push([`${g.name}: ${to[k].why}`, i + 1, k === 'wa' ? C.phone : C.mail]);
@@ -840,46 +872,12 @@
   const exact = (c, want, who) => { if (c.log.join('\u0001') !== want.map(x => x || '—').join('\u0001')) throw Error('صورة لا تطابق سطرها: ' + who); return c.cv; };
   const spelled = iso => { const [y, m, d] = iso.split('-').map(Number); return `${d} ${['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][m - 1]} ${y}`; };
 
-  /* ---------- a card game ---------- */
-
-  const statsOf = v => playable(v.rows, v.col).map(p => ({ ...p, low: st.low.includes(p.h) }));
-  const cardIn = (v, stats, i) => gameCard({ rows: v.rows, row: v.rows[i + 1], col: v.col, stats, title: st.title, n: i });
-  function renderGame(v) {
-    const stats = statsOf(v); if (!stats.length) throw Error('اللعبة تحتاج عمودًا فيه أرقام على الأقل. جرّب مثال «كواكب للعب».'); if (v.rows.length < 5) throw Error('اللعبة تحتاج أربعة أسطر على الأقل.');
-    jobs = v.rows.slice(1).map((r, i) => ({ name: r[v.col] || 'بطاقة ' + (i + 1), make: () => cardIn(v, stats, i) }));
-    if (v.rows.length < 13) $('msg').append('اللعبة أمتع من 12 بطاقة فأكثر.');
-    return `${count(jobs.length, 'بطاقة', 'بطاقتان', 'بطاقات', 'بطاقة')} للعب، وعليها ${count(stats.length, 'رقم', 'رقمان', 'أرقام', 'رقمًا')}`;
-  }
-  async function printGame() {
-    const v = shownPart(), stats = statsOf(v), pages = gamePages(jobs.map(j => j.make), st.title, stats), out = [];
-    for (const [i, p] of pages.entries()) { const cv = p(), b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .92)); out.push({ data: new Uint8Array(await b.arrayBuffer()), width: cv.width, height: cv.height }); $('note').textContent = `صفحة ${i + 1} من ${pages.length}`; await new Promise(r => setTimeout(r)); }
-    $('note').textContent = `${pages.length} صفحات: القواعد أولًا، ثم تسع بطاقات في كل صفحة.`.replace('2 صفحات', 'صفحتان'); return pdf(out);
-  }
-  /** One person against the page. The page picks its strongest number, so it is worth thinking. */
-  function play() {
-    const v = shownPart(), stats = statsOf(v), deck = v.rows.slice(1).map((_, i) => i); for (let i = deck.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [deck[i], deck[j]] = [deck[j], deck[i]]; }
-    const half = deck.length >> 1, you = deck.slice(0, half), me = deck.slice(half, half * 2); let pot = [], turn = 'you'; const T = $('table'), name = i => v.rows[i + 1][v.col], face = i => { const im = el('img', { alt: name(i) }); png(cardIn(v, stats, i)).then(b => { im.src = URL.createObjectURL(b); }); return im; };
-    const score = () => el('p', { className: 'score', textContent: `معك ${you.length}، ومع الصفحة ${me.length}` + (pot.length ? `، وفي الوسط ${pot.length}` : '') });
-    const best = i => stats.map(s => [s, TD.strength(v.rows, v.rows[i + 1], s.j, s.low)]).sort((a, b) => b[1] - a[1])[0][0];
-    function ask() {
-      if (!you.length || !me.length) { T.replaceChildren(el('p', { className: 'score', textContent: you.length > me.length ? 'فزت. معك البطاقات كلها.' : 'فازت الصفحة هذه المرة.' }), el('button', { className: 'main', textContent: 'جولة جديدة', onclick: play })); return; }
-      const mine = you[0];
-      if (turn === 'you') T.replaceChildren(score(), face(mine), el('p', { textContent: 'اختر الرقم الذي تراهن عليه:' }), el('div', { className: 'who' }, ...stats.map(s => el('button', { textContent: `${s.h}: ${v.rows[mine + 1][s.j] || '—'}`, onclick: () => settle(s) }))));
-      else { const s = best(me[0]); T.replaceChildren(score(), face(mine), el('p', { textContent: `دور الصفحة. اختارت: ${s.h}` }), el('button', { className: 'main', textContent: 'اكشف البطاقتين', onclick: () => settle(s) })); }
-    }
-    function settle(s) {
-      const a = you.shift(), b = me.shift(), w = winner(v.rows[a + 1], v.rows[b + 1], s.j, s.low); pot.push(a, b); if (w) { (w === 'a' ? you : me).push(...pot); pot = []; turn = w === 'a' ? 'you' : 'me'; }
-      T.replaceChildren(score(), el('div', { className: 'pairs' }, face(a), face(b)), el('p', { textContent: `${s.h}: ${v.rows[a + 1][s.j] || '—'} مقابل ${v.rows[b + 1][s.j] || '—'}. ${w === 'a' ? 'أخذت البطاقتين.' : w ? 'أخذتهما الصفحة.' : 'تعادل، فبقيتا في الوسط.'}` }), el('button', { className: 'main', textContent: 'التالي', onclick: ask }));
-    }
-    ask(); T.scrollIntoView({ block: 'nearest' });
-  }
-
   /* ---------- the person's own words, and their logo ---------- */
 
   const LNAME = { en: 'English', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', ar: 'العربية' };
   function learn() { resetWords(); own.forEach(w => addWord(...w)); stored.set('words', own.length ? JSON.stringify(own) : ''); }
   function mine() {
-    const box = $('mine'), asks = [...missed].slice(0, 12).flatMap(([w, ls]) => [...ls].map(L => [w, L])); box.replaceChildren(); if (!/each|cal|say|send/.test(st.mode) || !asks.length && !own.length) return;
+    const box = $('mine'), asks = [...missed].slice(0, 12).flatMap(([w, ls]) => [...ls].map(L => [w, L])); box.replaceChildren(); if (!/each|cal|send/.test(st.mode) || !asks.length && !own.length) return;
     box.append(el('h3', { textContent: 'كلماتك' }), el('p', { className: 'small', textContent: 'تُحفظ في هذا المتصفح وحده، وتُستعمل في كل جدول بعد ذلك.' }));
     box.append(...asks.map(([w, L]) => el('label', { className: 'ask' }, el('span', { textContent: `${w} بـ ${LNAME[L]}` }), el('input', { dir: 'auto', autocomplete: 'off', onchange: e => { const t = e.target.value.trim(); if (t) { own = [...own.filter(o => o[0] !== w || o[1] !== L), [w, L, t]]; learn(); render(); } } }))));
     if (own.length) box.append(el('div', { className: 'who' }, ...own.map(o => el('button', { textContent: `${o[0]} ← ${o[2]} ✕`, ariaLabel: `احذف ترجمة ${o[0]}`, onclick: () => { own = own.filter(x => x !== o); learn(); render(); } }))));
@@ -888,33 +886,6 @@
     const url = URL.createObjectURL(blob), im = new Image(); try { await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); } catch (e) { $('note').textContent = 'هذه ليست صورة أستطيع فتحها.'; return; }
     const w = im.naturalWidth || 300, h = im.naturalHeight || 300, k = Math.min(1, 460 / w, 240 / h), cv = el('canvas', { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url); logo = cv;
     if (keep) stored.set('logo', cv.toDataURL('image/png').split(',')[1]);
-  }
-
-  /* ---------- the locked message (an experiment) ---------- */
-
-  let token = '', codes = [];
-  async function renderLock(me) {
-    $('all').hidden = true; $('strip').className = ''; $('strip').replaceChildren(); $('count').textContent = 'أقفل الجدول…'; $('send').replaceChildren(); $('opened').replaceChildren(); mine();
-    const stop = (h, t) => { $('count').textContent = h; $('msg').textContent = t; token = ''; }, v = shownPart(), no = 'لم أقفل الجدول';
-    if (!crypto.subtle) return stop(no, 'هذه التجربة تحتاج صفحة عنوانها يبدأ بـ https.');
-    if (secret.length < 10) return stop(no, 'اجعل كلمتك السرية 10 أحرف أو أكثر، فالقصيرة تُخمَّن.');
-    if (names(v.rows, v.col).some(n => n.name !== n.base || !v.rows[n.i + 1][v.col])) return stop(no, 'في الجدول اسم مكرر أو سطر بلا اسم. ميّز كل اسم أولًا، حتى لا يفتح أحد سطر غيره.');
-    const r = await lock(v.rows, v.col, secret, st.title, (n, all) => { if (me !== run) throw Error('stopped'); if (n % 3 === 0) $('count').textContent = `أقفل ${n} من ${all}…`; }); if (me !== run) return; ({ token, codes } = r);
-    const link = site ? site + '#m.' + token : '', text = `${st.title || 'رسالة'}\nافتح الرابط، واكتب رمزك لترى سطرك وحده:\n${link}`;
-    jobs = codes.map(c => ({ name: c.name, make: () => card({ name: c.name, title: 'رمزك لفتح رسائل المجموعة. احفظه، ولا تعطه لأحد', L: '', style: st.style, logo, org: st.org, blocks: [[['رمزك', c.code, '']]] }).cv }));
-    show(me); $('strip').scrollLeft = 0; $('all').hidden = jobs.length < 2; $('all').textContent = `نزّل بطاقات الرموز (${jobs.length})`;
-    $('count').textContent = `رسالة واحدة تحمل ${count(codes.length, 'سطرًا', 'سطرين', 'أسطر', 'سطرًا')} مقفلة`; $('msg').textContent = 'هذه بطاقات الرموز. أرسلها مرة واحدة فقط، ثم أرسل للمجموعة رسالة واحدة كل أسبوع.';
-    if (link) {
-      const say_ = el('span', { className: 'small', textContent: `طول الرسالة ${text.length} حرفًا.` + (text.length > 8000 ? ' هذا طويل، فقسّم الجدول إلى مجموعتين.' : '') });
-      $('send').append(el('button', { className: 'main', textContent: canSend ? 'أرسل رسالة المجموعة' : 'انسخ رسالة المجموعة', onclick: async () => { try { if (canSend) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); say_.textContent = 'نُسخت. ألصقها في المجموعة.'; } } catch (e) { if (e.name !== 'AbortError') say_.textContent = 'لم أستطع نسخها هنا.'; } } }), el('a', { href: link, target: '_blank', rel: 'noopener', textContent: 'افتحها كما يراها المستلم' }), say_);
-    } else $('send').append(el('p', { className: 'small', textContent: `طول الرسالة ${token.length} حرفًا. الرابط الذي ترسله يعمل حين تكون الصفحة على الإنترنت، ويمكنك أن تجرّب الرموز هنا.` }));
-    $('mycode').value = codes[0].code; tryCode();
-  }
-  async function tryCode() {
-    const box = $('opened'), code = $('mycode').value, me = run; if (!token || TD.plainCode(code).length < 10) { box.replaceChildren(); return; }
-    const r = await unlock(token, code); if (me !== run) return; if (!r) { box.replaceChildren(el('p', { textContent: 'هذا الرمز لا يفتح أي سطر.' })); return; }
-    const c = card({ name: r.row[r.col], title: r.title, L: '', style: st.style, logo, org: st.org, blocks: [r.head.map((h, j) => [h, r.row[j], h]).filter((_, j) => j !== r.col)] }), im = el('img', { alt: 'سطر ' + r.row[r.col], src: URL.createObjectURL(await png(c.cv)) });
-    box.replaceChildren(el('p', { textContent: 'فُتح سطر واحد فقط:' }), im);
   }
 
   /* ---------- what the person does ---------- */
@@ -935,7 +906,7 @@
   $('see').onclick = () => $('out').scrollIntoView({ behavior: 'smooth' });
   { const near = new Set(), o = new IntersectionObserver(x => { for (const e of x) near[e.isIntersecting ? 'add' : 'delete'](e.target); $('see').hidden = near.size > 0; }, { rootMargin: '0px 0px -90px' }); o.observe($('strip')); o.observe($('list')); }
   const size_ = on => { document.documentElement.classList.toggle('big', on); $('big').setAttribute('aria-pressed', on); }; $('big').onclick = () => { const on = !document.documentElement.classList.contains('big'); size_(on); stored.set('big', on ? '1' : ''); }; size_(!!stored.get('big'));
-  $('forget').onclick = () => { for (const k of ['prefs', 'goal', 'big', 'country', 'me', 'mine', 'payway', 'step', 'org']) stored.set(k, ''); quiet = true; $('forget').textContent = '✓ نسيتها'; };
+  $('forget').onclick = () => { for (const k of ['prefs', 'auto', 'nolink', 'big', 'country', 'me', 'mine', 'payway', 'step', 'org']) stored.set(k, ''); quiet = true; $('forget').textContent = '✓ نسيتها'; };
   $('style').onchange = e => { st.style = e.target.value; render(); };
   $('lang').onchange = e => { st.lang = e.target.value; render(); };
   $('nameCol').onchange = e => { st.col = +e.target.value; paint(); };
@@ -944,7 +915,7 @@
   $('merge').onchange = e => { st.merge = e.target.checked; render(); };
   $('all').onclick = async () => {
     const b = $('all'); b.disabled = true;
-    try { const f = fileName(st.title || BRAND); if (st.mode === 'game') await save(f + '.pdf', await printGame()); else { const z = await pack(); $('note').textContent = `${jobs.length} في ملف واحد.`; await save(f + '.zip', z); } } catch (e) { $('note').textContent = e.message; }
+    try { const f = fileName(st.title || BRAND); const z = await pack(); $('note').textContent = `${jobs.length} في ملف واحد.`; await save(f + '.zip', z); } catch (e) { $('note').textContent = e.message; }
     b.disabled = false;
   };
 
@@ -960,8 +931,27 @@
   const kept = stored.get('logo'); if (kept) try { useLogo(new Blob([un64(kept)]), false).then(paint); } catch (e) { stored.set('logo', ''); }
 
   try { const p = JSON.parse(stored.get('prefs') || '{}'); for (const k of PREFS) if (k in p && typeof p[k] === typeof st[k]) st[k] = p[k]; if (!THEMES[st.style]) st.style = 'calm'; } catch (e) { /* as if they were never kept */ }
-  const goal = SAMPLES[stored.get('goal')] ? stored.get('goal') : ''; if (goal && goal !== 'grades') useSample(goal);
-  const start = d => { const s = d && d.st ? null : session.get(); if (s && s.st && s.st.rows) { d = s; opened = new Set(s.opened); reviewed = s.reviewed || ''; began = s.began || 0; } if (d && d.st && d.st.rows) st = { ...st, ...d.st }; else { const m = months().find(m => m.id === stored.get('book')) || months().at(-1); if (m) return openBook(m.id); } if (!known(st.mode)) st.mode = 'each'; if (st.book && !months().some(m => m.id === st.book)) st.book = ''; paint(); };
+  const greet = (s, ui) => { if ((ui || 'ar') !== UI && s.hello === HELLO[ui || 'ar']) s.hello = HELLO[UI]; };   // the greeting follows the language of the page, unless it is their own
+  greet(st, stored.get('ui')); stored.set('ui', UI);
+  const start = d => {
+    const q = new URLSearchParams(location.search), wish = q.get('try'), s = d && d.st || wish ? null : session.get();
+    if (s && s.st && s.st.rows) { if (s.st.sample && SAMPLES[s.st.sample] && (s.ui || 'ar') !== UI) return useSample(s.st.sample); d = s; if ((s.ui || 'ar') !== UI) { greet(s.st, s.ui); if (s.st.away && !s.st.away.who.length) s.st.away.text = AWAY; } opened = new Set(s.opened); reviewed = s.reviewed || ''; began = s.began || 0; }
+    if (d && d.st && d.st.rows) { st = { ...st, ...d.st }; blank = false; }
+    else if (SAMPLES[wish]) { const to = q.get('do'); useSample(wish); if (to !== st.mode && known(to)) { st.mode = to; paint(); } return; }
+    else { const m = months().find(m => m.id === stored.get('book')) || months().at(-1); if (m) return openBook(m.id); }
+    if (!known(st.mode)) st.mode = 'each'; if (st.book && !months().some(m => m.id === st.book)) st.book = ''; paint();
+  };
   if (host.start) host.start(start, () => ({ st })); else start();
-  invited(); soon(300); setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 45000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(300); });
+  // The other language, with the table that is open now
+  $('other').onclick = () => { if (!blank) session.set({ st, opened: [...opened], reviewed, began, ui: UI }); };
+
+  /* An Excel file shared from WhatsApp: on Android, an installed page is in the list of "share". The file goes to sw.js,
+     which leaves it in this browser and opens the page; nothing is sent anywhere. */
+  async function shared() {
+    if (!/[?&]shared\b/.test(location.search) || !window.caches) return; ownAddress();
+    try { const c = await caches.open('myline-shared'), r = await c.match('file'); await caches.delete('myline-shared'); if (!r) return say('لم يصل الملف. افتحه من زر «ملف».'); const b = await r.blob(); if (r.headers.get('x-kind') === 'text') { const t = await b.text(); if (!take(t)) say('لم أجد جدولًا فيما شاركته.'); } else await openFile(b); } catch (e) { say('لم يصل الملف. افتحه من زر «ملف».'); }
+  }
+  if (!host.save && 'serviceWorker' in navigator && isSecureContext && /Android/.test(navigator.userAgent)) navigator.serviceWorker.register(at_('sw.js')).catch(() => 0);
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); $('install').hidden = false; $('install-now').onclick = async () => { $('install').hidden = true; await e.prompt(); }; });
+  shared(); invited(); soon(300); setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 45000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') soon(300); });
 }
