@@ -1,36 +1,30 @@
 /*
- * What a person sees when they open a link: their own row of a locked message, or their shifts for the calendar.
+ * What a person sees when they open a link: their own card, or their shifts for the calendar.
  * الصفحة التي يفتحها المستلم. كل ما فيها يأتي من الرابط نفسه، ولا يصل إلى أي خادم.
  */
 {
   'use strict';
-  const { about, unlock, plainCode, un64, card, ics } = TD;
+  const { un64, card, ics, unpackCard, THEMES, fileName } = TD;
   const $ = id => document.getElementById(id), el = (t, set = {}, ...kids) => { const e = Object.assign(document.createElement(t), set); e.append(...kids); return e; };
-  const stored = { get(k) { try { return localStorage.getItem('myline-' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? localStorage.setItem('myline-' + k, v) : localStorage.removeItem('myline-' + k); } catch (e) { /* the browser keeps nothing */ } } };
   const text = {
-    ar: { add: 'أضف إلى التقويم', then: 'إن لم يُفتح التقويم وحده، فافتح الملف الذي نزل.', none: 'ليس في هذا الرابط مناوبات.', own: 'هذا الجدول في الرابط نفسه. لم يُرسل إلى أي مكان.' },
-    en: { add: 'Add to calendar', then: 'If the calendar does not open, open the file that was saved.', none: 'There are no shifts in this link.', own: 'These shifts are in the link itself. Nothing was sent anywhere.' },
+    ar: { add: 'أضف إلى التقويم', then: 'إن لم يُفتح التقويم وحده، فافتح الملف الذي نزل.', none: 'ليس في هذا الرابط مناوبات.', own: 'هذا الجدول في الرابط نفسه. لم يُرسل إلى أي مكان.', keep: 'احفظ البطاقة', share: 'شارك البطاقة', card: 'البطاقة في الرابط نفسه، ولا نحتفظ بها. من معه الرابط يراها، فلا ترسله لغيرك.', what: 'ما هو سطري؟' },
+    en: { add: 'Add to calendar', then: 'If the calendar does not open, open the file that was saved.', none: 'There are no shifts in this link.', own: 'These shifts are in the link itself. Nothing was sent anywhere.', keep: 'Save the card', share: 'Share the card', card: 'The card is in the link itself, and we do not keep it. Whoever has the link can see it, so do not pass it on.', what: 'What is Myline?' },
     ur: { add: 'کیلنڈر میں شامل کریں', then: 'اگر کیلنڈر خود نہ کھلے تو محفوظ ہونے والی فائل کھولیں۔', none: 'اس لنک میں کوئی شفٹ نہیں۔', own: 'یہ شفٹیں اسی لنک میں ہیں۔ کچھ کہیں نہیں بھیجا گیا۔' },
     hi: { add: 'कैलेंडर में जोड़ें', then: 'अगर कैलेंडर अपने आप न खुले, तो सेव हुई फ़ाइल खोलें।', none: 'इस लिंक में कोई शिफ्ट नहीं है।', own: 'ये शिफ्ट इसी लिंक में हैं। कुछ भी कहीं नहीं भेजा गया।' },
     bn: { add: 'ক্যালেন্ডারে যোগ করুন', then: 'ক্যালেন্ডার নিজে না খুললে, সেভ হওয়া ফাইলটি খুলুন।', none: 'এই লিংকে কোনো শিফট নেই।', own: 'এই শিফটগুলো লিংকের ভেতরেই আছে। কিছুই কোথাও পাঠানো হয়নি।' }
   };
-  const png = cv => new Promise(r => cv.toBlob(r, 'image/png'));
-  function broken() { $('head').textContent = 'هذا الرابط ناقص'; $('sub').textContent = 'اطلب ممن أرسله أن يرسله مرة أخرى كاملًا.'; $('main').replaceChildren(el('a', { href: './', textContent: 'ما هو Myline؟' })); $('foot').textContent = ''; }
+  const png = cv => new Promise(r => cv.toBlob(r, 'image/png')), AR = /[\u0600-\u06ff]/;
+  function broken() { $('head').textContent = 'هذا الرابط ناقص'; $('sub').textContent = 'اطلب ممن أرسله أن يرسله مرة أخرى كاملًا.'; $('main').replaceChildren(el('a', { href: 'about.html', textContent: 'ما هو سطري؟' })); $('foot').textContent = ''; }
 
-  function openMessage(token) {
-    const a = about(token); if (!a) return broken();
-    $('head').textContent = a.title || 'رسالة للمجموعة'; $('sub').textContent = 'اكتب رمزك لترى سطرك وحده.';
-    const out = el('div', { id: 'opened' }), keep = el('input', { type: 'checkbox', id: 'keep', checked: !!stored.get('code') }), box = el('input', { id: 'code', autocomplete: 'off', autocapitalize: 'characters', spellcheck: false, dir: 'ltr', value: stored.get('code'), placeholder: 'XXXXX-XXXXX' }), go = el('button', { type: 'submit', className: 'main', textContent: 'افتح سطري' });
-    const form = el('form', {}, el('label', { className: 'fld' }, 'رمزك', box), el('label', { className: 'ck' }, keep, 'تذكّر رمزي على هذا الهاتف'), go);
-    form.onsubmit = async e => {
-      e.preventDefault(); const code = plainCode(box.value); if (code.length !== 10) { out.replaceChildren(el('p', { className: 'warn', textContent: 'الرمز عشرة أحرف وأرقام. راجعه في بطاقتك.' })); return; }
-      if (!crypto.subtle) { out.replaceChildren(el('p', { className: 'warn', textContent: 'افتح الرابط في متصفح هاتفك، لا داخل تطبيق آخر.' })); return; }
-      go.disabled = true; const r = await unlock(token, code).catch(() => null); go.disabled = false; stored.set('code', r && keep.checked ? box.value.trim() : keep.checked ? stored.get('code') : '');
-      if (!r) { out.replaceChildren(el('p', { className: 'warn', textContent: 'هذا الرمز لا يفتح أي سطر في هذه الرسالة.' })); return; }
-      const cells = r.head.map((h, j) => [h, r.row[j], h]).filter((_, j) => j !== r.col), t = [r.row[r.col], r.title, ...cells.flat()].join(''); await Promise.all([400, 700].map(w => document.fonts.load(`${w} 40px "IBM Plex Sans Arabic"`, t).catch(() => 0)));
-      out.replaceChildren(el('img', { alt: [r.row[r.col], ...cells.map(c => c[0] + ': ' + (c[1] || '—'))].join('، '), src: URL.createObjectURL(await png(card({ name: r.row[r.col], title: r.title, L: '', style: 'calm', blocks: [cells] }).cv)) })); out.scrollIntoView({ block: 'nearest' });
-    };
-    $('main').replaceChildren(form, out); $('foot').textContent = 'سطرك يُفتح على هاتفك. الرمز لا يُرسل إلى أي مكان.'; if (box.value) go.click();
+  /** The card, drawn here by the same code that drew it for the sender, and compared with what the link says. */
+  async function openCard(token) {
+    const c = unpackCard(token); if (!c) return broken(); const all = [c.name, c.title, c.org, ...c.note, ...c.pairs.flat()].join(' '), ar = c.L ? c.L === 'ar' || c.L === 'ur' : AR.test(all), t = text[ar ? 'ar' : 'en'];
+    document.documentElement.lang = ar ? 'ar' : 'en'; document.documentElement.dir = ar ? 'rtl' : 'ltr'; document.body.classList.add('cardpage'); $('head').textContent = c.name; $('sub').textContent = [c.title, c.org].filter(Boolean).join(' · '); $('foot').replaceChildren(el('p', { textContent: t.card }), el('a', { href: ar ? 'about.html' : 'en/about.html', textContent: t.what }));
+    await Promise.race([Promise.all([THEMES[c.style].f, ...Object.values(TD.FONTS)].flatMap(f => [400, 700].map(w => document.fonts.load(`${w} 40px ${f}`, all + 'مدفوع').catch(() => 0)))), new Promise(r => setTimeout(r, 4000))]);
+    const d = card({ ...c, blocks: [c.pairs.map(([a, b]) => [a, b, ''])], credit: ar ? 'أُرسلت بسطري' : 'Sent with Myline' }), flat = a => a.join('\u0001').replace(/ /g, ''); if (flat(d.log) !== flat([c.name, ...c.pairs.map(p => p[1] || '—'), ...c.note])) return broken();
+    const blob = await png(d.cv), name = fileName(c.name) + '.png', file = new File([blob], name, { type: 'image/png' }), src = URL.createObjectURL(blob), can = (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })();
+    $('main').replaceChildren(el('div', { id: 'opened' }, el('img', { src, alt: [c.name, ...c.pairs.map(p => p[0] + ': ' + (p[1] || '—')), ...c.note].join('، ') })),
+      el('div', { className: 'row' }, el('button', { id: 'keep', className: 'main', textContent: t.keep, onclick: () => el('a', { href: src, download: name }).click() }), can ? el('button', { id: 'share', textContent: t.share, onclick: () => navigator.share({ files: [file] }).catch(() => 0) }) : ''));
   }
 
   function openCalendar(data) {
@@ -44,7 +38,7 @@
 
   function start() {
     const h = location.hash.slice(1); $('main').replaceChildren();
-    try { if (h.startsWith('m.')) openMessage(h.slice(2)); else if (h.startsWith('c.')) openCalendar(JSON.parse(new TextDecoder().decode(un64(h.slice(2))))); else broken(); } catch (e) { broken(); }
+    try { if (h.startsWith('k.')) openCard(h.slice(2)).catch(broken); else if (h.startsWith('c.')) openCalendar(JSON.parse(new TextDecoder().decode(un64(h.slice(2))))); else broken(); } catch (e) { broken(); }
   }
   addEventListener('hashchange', start); start();
 }

@@ -4,7 +4,8 @@
  */
 (function (root) {
   'use strict';
-  const api = { NAME: 'Myline', NAME_AR: 'سطري', VERSION: '0.11.0', CONTACT: { whatsapp: '', mail: '' }, OFF: ['game', 'say', 'lock', 'code'] };   // OFF: kinds that are built and tested, and not shown. 'code' is the code on one person's picture
+  const api = { NAME: 'Myline', NAME_AR: 'سطري', VERSION: '0.12.0', CONTACT: { whatsapp: '', mail: '' }, OFF: ['code'],   // built and tested, and not shown: the code on one person's picture
+    CREDIT: true };   // one small line under each card: "sent with Myline". A logo of your own takes its place
   Object.assign(root.TD = root.TD || {}, api);
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(globalThis);
